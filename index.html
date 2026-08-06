@@ -674,8 +674,7 @@ if(sessionStorage.getItem(LOCK_KEY) === '1'){
   setTimeout(() => lockInput.focus(), 200);
 }
 
-lockForm.addEventListener('submit', function(e){
-  e.preventDefault();
+function tryUnlock(){
   if(lockInput.value === APP_PASSWORD){
     sessionStorage.setItem(LOCK_KEY, '1');
     lockScreen.classList.add('hidden');
@@ -686,6 +685,16 @@ lockForm.addEventListener('submit', function(e){
     lockCard.classList.add('shake');
     lockInput.value = '';
     lockInput.focus();
+  }
+}
+lockForm.addEventListener('submit', function(e){
+  e.preventDefault();
+  tryUnlock();
+});
+lockInput.addEventListener('input', function(){
+  lockError.textContent = '';
+  if(lockInput.value.length >= APP_PASSWORD.length){
+    tryUnlock();
   }
 });
 
