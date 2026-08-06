@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<title>나이트워치</title>
+<title>Project: X</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#0a0b14">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="나이트워치">
+<meta name="apple-mobile-web-app-title" content="Project: X">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
 <style>
@@ -69,6 +69,75 @@
     background-size:100% 100%;
     z-index:0;
   }
+
+  /* Lock screen */
+  #lockScreen{
+    position:fixed;
+    inset:0;
+    z-index:100;
+    background:
+      radial-gradient(ellipse 80% 50% at 15% -10%, rgba(157,123,255,0.28), transparent 60%),
+      radial-gradient(ellipse 60% 40% at 100% 0%, rgba(111,139,255,0.22), transparent 55%),
+      linear-gradient(180deg, var(--bg-1), var(--bg-2) 40%, var(--bg-1));
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:24px;
+  }
+  #lockScreen.hidden{display:none;}
+  .lock-card{
+    width:100%;
+    max-width:340px;
+    background:var(--card);
+    border:1px solid var(--border-soft);
+    border-radius:22px;
+    padding:32px 26px;
+    backdrop-filter:blur(16px);
+    text-align:center;
+    box-shadow:0 12px 40px rgba(0,0,0,0.4);
+  }
+  .lock-card .moon{
+    width:52px;height:52px;border-radius:50%;
+    margin:0 auto 16px;
+    background:radial-gradient(circle at 35% 30%, #fff7e0, var(--gold) 45%, #c98f2e 100%);
+    box-shadow:0 0 22px rgba(244,200,105,0.55);
+  }
+  .lock-card h2{
+    margin:0 0 4px;
+    font-size:19px;
+    font-weight:800;
+    background:linear-gradient(120deg, var(--gold2), var(--violet) 70%);
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+  }
+  .lock-card p{
+    margin:0 0 20px;
+    color:var(--sub);
+    font-size:12.5px;
+  }
+  .lock-card input{
+    text-align:center;
+    letter-spacing:0.35em;
+    font-size:20px;
+    font-weight:700;
+  }
+  .lock-card .btn{width:100%;margin-top:14px;}
+  .lock-card .error{
+    color:var(--danger);
+    font-size:12.5px;
+    margin-top:10px;
+    min-height:16px;
+  }
+  @keyframes shake{
+    0%,100%{transform:translateX(0);}
+    20%{transform:translateX(-8px);}
+    40%{transform:translateX(8px);}
+    60%{transform:translateX(-6px);}
+    80%{transform:translateX(6px);}
+  }
+  .lock-card.shake{animation:shake .35s ease;}
+
   header{
     padding:34px 18px 20px;
     position:sticky;
@@ -172,6 +241,8 @@
     background-clip:text;
     color:transparent;
   }
+  .summary .card.expense .value{color:var(--danger);}
+  .summary .card.income .value{color:var(--mint);}
   .month-nav{
     display:flex;
     align-items:center;
@@ -199,6 +270,38 @@
     font-weight:700;
     letter-spacing:-0.01em;
   }
+
+  .tabs{
+    display:flex;
+    gap:8px;
+    margin-bottom:16px;
+    background:var(--card);
+    border:1px solid var(--border-soft);
+    border-radius:14px;
+    padding:5px;
+  }
+  .tabs button{
+    flex:1;
+    border:none;
+    background:transparent;
+    color:var(--sub);
+    padding:10px;
+    border-radius:10px;
+    font-size:14px;
+    font-weight:700;
+    cursor:pointer;
+    transition:all .15s ease;
+    font-family:inherit;
+  }
+  .tabs button.active.income-tab{
+    background:linear-gradient(135deg, rgba(91,227,196,0.25), rgba(91,227,196,0.08));
+    color:var(--mint);
+  }
+  .tabs button.active.expense-tab{
+    background:linear-gradient(135deg, rgba(255,122,138,0.25), rgba(255,122,138,0.08));
+    color:var(--danger);
+  }
+
   form{
     background:var(--card);
     border:1px solid var(--border-soft);
@@ -243,6 +346,14 @@
     font-family:inherit;
     transition:border-color .15s ease, background .15s ease;
   }
+  select{
+    appearance:none;
+    -webkit-appearance:none;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='%238b8aa3' viewBox='0 0 16 16'><path d='M8 11L2 5h12z'/></svg>");
+    background-repeat:no-repeat;
+    background-position:right 13px center;
+    padding-right:34px;
+  }
   input::placeholder{color:#5c5b73;}
   input:focus, select:focus{
     outline:none;
@@ -250,6 +361,7 @@
     background:rgba(157,123,255,0.08);
   }
   input[type=date]{color-scheme:dark;}
+  .hidden{display:none !important;}
   .btn{
     background:linear-gradient(135deg, var(--violet), var(--violet2));
     color:#fff;
@@ -263,6 +375,7 @@
     letter-spacing:0.01em;
     box-shadow:0 6px 18px rgba(157,123,255,0.35);
     transition:transform .12s ease, box-shadow .12s ease;
+    font-family:inherit;
   }
   .btn:active{
     transform:scale(0.97);
@@ -273,6 +386,10 @@
     color:var(--text);
     border:1px solid var(--border-soft);
     box-shadow:none;
+  }
+  .btn.expense-btn{
+    background:linear-gradient(135deg, var(--danger), #ff9fa8);
+    box-shadow:0 6px 18px rgba(255,122,138,0.3);
   }
   .list-header{
     display:flex;
@@ -303,6 +420,7 @@
     backdrop-filter:blur(10px);
     animation:rise .35s ease both;
   }
+  .entry.expense{border-left-color:var(--danger);}
   @keyframes rise{
     from{opacity:0; transform:translateY(6px);}
     to{opacity:1; transform:translateY(0);}
@@ -326,6 +444,10 @@
   .entry .info .customer::before{
     content:"👤 ";
   }
+  .entry .info .memo{
+    font-size:12.5px;
+    color:var(--sub);
+  }
   .entry .right{
     text-align:right;
     display:flex;
@@ -341,6 +463,12 @@
     background-clip:text;
     color:transparent;
     white-space:nowrap;
+  }
+  .entry.expense .amount{
+    background:linear-gradient(120deg, var(--danger), #ffb3ba);
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
   }
   .entry .actions{
     display:flex;
@@ -388,12 +516,23 @@
 </head>
 <body>
 
+<div id="lockScreen">
+  <div class="lock-card" id="lockCard">
+    <h2>Project: X</h2>
+    <p>비밀번호를 입력하세요</p>
+    <form id="lockForm">
+      <input type="password" id="lockInput" inputmode="numeric" maxlength="12" placeholder="••••" autocomplete="off" required>
+      <button type="submit" class="btn">잠금 해제</button>
+      <div class="error" id="lockError"></div>
+    </form>
+  </div>
+</div>
+
 <header>
   <div class="inner">
-    <div class="moon"></div>
     <div>
-      <h1>나이트워치</h1>
-      <p>나만 보는 밤의 수입 기록장</p>
+      <h1>Project: X</h1>
+      <p>나만 보는 밤의 수입·지출 기록장</p>
     </div>
   </div>
 </header>
@@ -408,21 +547,30 @@
 
   <div class="summary">
     <div class="card hero">
-      <div class="label">✨ 이번 달 총 수입</div>
-      <div class="value" id="monthTotal">0원</div>
+      <div class="label">✨ 이번 달 순수익</div>
+      <div class="value" id="monthNet">0원</div>
     </div>
-    <div class="card">
-      <div class="label">📅 근무 건수</div>
-      <div class="value" id="monthCount">0건</div>
+    <div class="card income">
+      <div class="label">💰 이번 달 수입</div>
+      <div class="value" id="monthIncome">0원</div>
     </div>
-    <div class="card">
-      <div class="label">🌙 누적 총 수입</div>
-      <div class="value" id="allTotal">0원</div>
+    <div class="card expense">
+      <div class="label">💸 이번 달 지출</div>
+      <div class="value" id="monthExpense">0원</div>
+    </div>
+    <div class="card hero" style="grid-column:1/3;">
+      <div class="label">🌙 누적 순수익</div>
+      <div class="value" id="allNet">0원</div>
     </div>
   </div>
 
+  <div class="tabs">
+    <button type="button" id="tabIncome" class="active income-tab">💰 수입</button>
+    <button type="button" id="tabExpense" class="expense-tab">💸 지출</button>
+  </div>
+
   <form id="entryForm">
-    <h2>＋ 새 기록 추가</h2>
+    <h2 id="formTitle">＋ 새 수입 기록 추가</h2>
     <div class="row2">
       <div>
         <label for="date">날짜</label>
@@ -433,18 +581,42 @@
         <input type="number" id="amount" placeholder="예: 30000" required min="0">
       </div>
     </div>
-    <div class="row2">
+
+    <div id="incomeFields" class="row2">
       <div>
-        <label for="store">가게 이름</label>
-        <input type="text" id="store" placeholder="예: OO술집" list="storeList">
-        <datalist id="storeList"></datalist>
+        <label for="storeSelect">가게 이름</label>
+        <select id="storeSelect">
+          <option value="에테르">에테르</option>
+          <option value="타이밍">타이밍</option>
+          <option value="세이랜">세이랜</option>
+          <option value="퍼펙트">퍼펙트</option>
+          <option value="트리니티">트리니티</option>
+          <option value="__custom__">직접입력...</option>
+        </select>
+        <input type="text" id="storeCustom" placeholder="가게 이름 직접 입력" class="hidden" style="margin-top:8px;">
       </div>
       <div>
         <label for="customer">손님 이름</label>
         <input type="text" id="customer" placeholder="예: 홍길동">
       </div>
     </div>
-    <button type="submit" class="btn">기록 추가하기</button>
+
+    <div id="expenseFields" class="row2 hidden">
+      <div>
+        <label for="categorySelect">지출 항목</label>
+        <select id="categorySelect">
+          <option value="콜비">콜비</option>
+          <option value="__custom__">직접입력...</option>
+        </select>
+        <input type="text" id="categoryCustom" placeholder="지출 항목 직접 입력" class="hidden" style="margin-top:8px;">
+      </div>
+      <div>
+        <label for="memo">메모 (선택)</label>
+        <input type="text" id="memo" placeholder="예: 3일치">
+      </div>
+    </div>
+
+    <button type="submit" class="btn" id="submitBtn">기록 추가하기</button>
   </form>
 
   <div class="toolbar">
@@ -454,7 +626,7 @@
   </div>
 
   <div class="list-header">
-    <h2 id="listTitle">이번 달 기록</h2>
+    <h2 id="listTitle">이번 달 수입 기록</h2>
   </div>
   <div id="entryList"></div>
 
@@ -462,7 +634,39 @@
 
 <script>
 const STORAGE_KEY = 'alba-income-entries-v1';
+const APP_PASSWORD = '9198';
+const LOCK_KEY = 'px-unlocked';
+const STORES = ['에테르','타이밍','세이랜','퍼펙트','트리니티'];
 
+/* ---------- Lock screen ---------- */
+const lockScreen = document.getElementById('lockScreen');
+const lockCard = document.getElementById('lockCard');
+const lockForm = document.getElementById('lockForm');
+const lockInput = document.getElementById('lockInput');
+const lockError = document.getElementById('lockError');
+
+if(sessionStorage.getItem(LOCK_KEY) === '1'){
+  lockScreen.classList.add('hidden');
+}else{
+  setTimeout(() => lockInput.focus(), 200);
+}
+
+lockForm.addEventListener('submit', function(e){
+  e.preventDefault();
+  if(lockInput.value === APP_PASSWORD){
+    sessionStorage.setItem(LOCK_KEY, '1');
+    lockScreen.classList.add('hidden');
+  }else{
+    lockError.textContent = '비밀번호가 올바르지 않아요';
+    lockCard.classList.remove('shake');
+    void lockCard.offsetWidth;
+    lockCard.classList.add('shake');
+    lockInput.value = '';
+    lockInput.focus();
+  }
+});
+
+/* ---------- Data ---------- */
 function loadEntries(){
   try{
     return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
@@ -474,29 +678,64 @@ function saveEntries(entries){
 
 let entries = loadEntries();
 let viewDate = new Date();
+let currentType = 'income';
 
 const dateInput = document.getElementById('date');
 const amountInput = document.getElementById('amount');
-const storeInput = document.getElementById('store');
+const storeSelect = document.getElementById('storeSelect');
+const storeCustom = document.getElementById('storeCustom');
 const customerInput = document.getElementById('customer');
+const categorySelect = document.getElementById('categorySelect');
+const categoryCustom = document.getElementById('categoryCustom');
+const memoInput = document.getElementById('memo');
+const incomeFields = document.getElementById('incomeFields');
+const expenseFields = document.getElementById('expenseFields');
 const form = document.getElementById('entryForm');
+const formTitle = document.getElementById('formTitle');
+const submitBtn = document.getElementById('submitBtn');
 const entryList = document.getElementById('entryList');
 const monthLabel = document.getElementById('monthLabel');
-const monthTotal = document.getElementById('monthTotal');
-const monthCount = document.getElementById('monthCount');
-const allTotal = document.getElementById('allTotal');
+const monthNet = document.getElementById('monthNet');
+const monthIncome = document.getElementById('monthIncome');
+const monthExpense = document.getElementById('monthExpense');
+const allNet = document.getElementById('allNet');
 const listTitle = document.getElementById('listTitle');
-const storeList = document.getElementById('storeList');
+const tabIncome = document.getElementById('tabIncome');
+const tabExpense = document.getElementById('tabExpense');
 
-// default date = today
 dateInput.value = new Date().toISOString().slice(0,10);
+
+storeSelect.addEventListener('change', () => {
+  storeCustom.classList.toggle('hidden', storeSelect.value !== '__custom__');
+  if(storeSelect.value === '__custom__') storeCustom.focus();
+});
+categorySelect.addEventListener('change', () => {
+  categoryCustom.classList.toggle('hidden', categorySelect.value !== '__custom__');
+  if(categorySelect.value === '__custom__') categoryCustom.focus();
+});
+
+function setTab(type){
+  currentType = type;
+  tabIncome.classList.toggle('active', type === 'income');
+  tabExpense.classList.toggle('active', type === 'expense');
+  incomeFields.classList.toggle('hidden', type !== 'income');
+  expenseFields.classList.toggle('hidden', type !== 'expense');
+  formTitle.textContent = type === 'income' ? '＋ 새 수입 기록 추가' : '＋ 새 지출 기록 추가';
+  submitBtn.textContent = type === 'income' ? '수입 추가하기' : '지출 추가하기';
+  submitBtn.classList.toggle('expense-btn', type === 'expense');
+  render();
+}
+tabIncome.addEventListener('click', () => setTab('income'));
+tabExpense.addEventListener('click', () => setTab('expense'));
 
 function fmtWon(n){
   return n.toLocaleString('ko-KR') + '원';
 }
-
 function monthKey(d){
   return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0');
+}
+function entryType(e){
+  return e.type === 'expense' ? 'expense' : 'income';
 }
 
 function render(){
@@ -506,38 +745,60 @@ function render(){
   monthLabel.textContent = viewDate.getFullYear() + '년 ' + (viewDate.getMonth()+1) + '월';
 
   const monthEntries = entries.filter(e => e.date.slice(0,7) === vk);
-  const mSum = monthEntries.reduce((s,e) => s + e.amount, 0);
-  const aSum = entries.reduce((s,e) => s + e.amount, 0);
+  const mIncome = monthEntries.filter(e => entryType(e) === 'income').reduce((s,e) => s + e.amount, 0);
+  const mExpense = monthEntries.filter(e => entryType(e) === 'expense').reduce((s,e) => s + e.amount, 0);
+  const aIncome = entries.filter(e => entryType(e) === 'income').reduce((s,e) => s + e.amount, 0);
+  const aExpense = entries.filter(e => entryType(e) === 'expense').reduce((s,e) => s + e.amount, 0);
 
-  monthTotal.textContent = fmtWon(mSum);
-  monthCount.textContent = monthEntries.length + '건';
-  allTotal.textContent = fmtWon(aSum);
-  listTitle.textContent = (viewDate.getMonth()+1) + '월 기록 (' + monthEntries.length + '건)';
+  monthNet.textContent = fmtWon(mIncome - mExpense);
+  monthIncome.textContent = fmtWon(mIncome);
+  monthExpense.textContent = fmtWon(mExpense);
+  allNet.textContent = fmtWon(aIncome - aExpense);
 
-  // store autocomplete list
-  const stores = [...new Set(entries.map(e => e.store).filter(Boolean))];
-  storeList.innerHTML = stores.map(s => `<option value="${escapeHtml(s)}">`).join('');
+  const typeEntries = monthEntries.filter(e => entryType(e) === currentType);
+  listTitle.textContent = (viewDate.getMonth()+1) + '월 ' + (currentType === 'income' ? '수입' : '지출') + ' 기록 (' + typeEntries.length + '건)';
 
-  if(monthEntries.length === 0){
-    entryList.innerHTML = '<div class="empty"><span class="em">🌌</span>이 달에는 기록이 없어요</div>';
+  if(typeEntries.length === 0){
+    entryList.innerHTML = '<div class="empty"><span class="em">🌌</span>이 달에는 ' + (currentType === 'income' ? '수입' : '지출') + ' 기록이 없어요</div>';
     return;
   }
 
-  entryList.innerHTML = monthEntries.map((e, i) => `
-    <div class="entry" data-id="${e.id}" style="animation-delay:${Math.min(i*0.04,0.4)}s">
-      <div class="info">
-        <div class="date">${e.date}</div>
-        <div class="store">${escapeHtml(e.store || '가게 미입력')}</div>
-        <div class="customer">${escapeHtml(e.customer || '')}</div>
-      </div>
-      <div class="right">
-        <div class="amount">${fmtWon(e.amount)}</div>
-        <div class="actions">
-          <button class="del" data-action="del" data-id="${e.id}">삭제</button>
+  entryList.innerHTML = typeEntries.map((e, i) => {
+    const sign = currentType === 'expense' ? '-' : '';
+    if(currentType === 'income'){
+      return `
+        <div class="entry" data-id="${e.id}" style="animation-delay:${Math.min(i*0.04,0.4)}s">
+          <div class="info">
+            <div class="date">${e.date}</div>
+            <div class="store">${escapeHtml(e.store || '가게 미입력')}</div>
+            <div class="customer">${escapeHtml(e.customer || '')}</div>
+          </div>
+          <div class="right">
+            <div class="amount">${sign}${fmtWon(e.amount)}</div>
+            <div class="actions">
+              <button class="del" data-action="del" data-id="${e.id}">삭제</button>
+            </div>
+          </div>
         </div>
-      </div>
-    </div>
-  `).join('');
+      `;
+    }else{
+      return `
+        <div class="entry expense" data-id="${e.id}" style="animation-delay:${Math.min(i*0.04,0.4)}s">
+          <div class="info">
+            <div class="date">${e.date}</div>
+            <div class="store">${escapeHtml(e.category || '항목 미입력')}</div>
+            <div class="memo">${escapeHtml(e.memo || '')}</div>
+          </div>
+          <div class="right">
+            <div class="amount">${sign}${fmtWon(e.amount)}</div>
+            <div class="actions">
+              <button class="del" data-action="del" data-id="${e.id}">삭제</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+  }).join('');
 }
 
 function escapeHtml(str){
@@ -548,18 +809,41 @@ function escapeHtml(str){
 
 form.addEventListener('submit', function(e){
   e.preventDefault();
-  const entry = {
-    id: Date.now(),
-    date: dateInput.value,
-    amount: Number(amountInput.value) || 0,
-    store: storeInput.value.trim(),
-    customer: customerInput.value.trim()
-  };
+  const amount = Number(amountInput.value) || 0;
+  const date = dateInput.value;
+
+  let entry;
+  if(currentType === 'income'){
+    const store = storeSelect.value === '__custom__' ? storeCustom.value.trim() : storeSelect.value;
+    entry = {
+      id: Date.now(),
+      type: 'income',
+      date, amount,
+      store,
+      customer: customerInput.value.trim()
+    };
+  }else{
+    const category = categorySelect.value === '__custom__' ? categoryCustom.value.trim() : categorySelect.value;
+    entry = {
+      id: Date.now(),
+      type: 'expense',
+      date, amount,
+      category,
+      memo: memoInput.value.trim()
+    };
+  }
+
   entries.push(entry);
   saveEntries(entries);
   amountInput.value = '';
-  storeInput.value = '';
   customerInput.value = '';
+  memoInput.value = '';
+  storeCustom.value = '';
+  categoryCustom.value = '';
+  storeSelect.value = STORES[0];
+  categorySelect.value = '콜비';
+  storeCustom.classList.add('hidden');
+  categoryCustom.classList.add('hidden');
   viewDate = new Date(entry.date);
   render();
 });
@@ -589,7 +873,7 @@ document.getElementById('exportBtn').addEventListener('click', () => {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = '알바수입_백업_' + new Date().toISOString().slice(0,10) + '.json';
+  a.download = 'projectx_백업_' + new Date().toISOString().slice(0,10) + '.json';
   a.click();
   URL.revokeObjectURL(url);
 });
