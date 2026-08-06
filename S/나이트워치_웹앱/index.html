@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>나이트워치</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#0a0b14">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="나이트워치">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<style>
+  @font-face{
+    font-family:'Pretendard';
+    src:url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/woff2/PretendardVariable.woff2') format('woff2-variations');
+    font-weight:45 920;
+  }
+  :root{
+    --bg-1:#0a0b14;
+    --bg-2:#12101f;
+    --card:rgba(255,255,255,0.045);
+    --card-strong:rgba(255,255,255,0.07);
+    --border:rgba(255,255,255,0.09);
+    --border-soft:rgba(255,255,255,0.06);
+    --gold:#f4c869;
+    --gold2:#ffe1a8;
+    --violet:#9d7bff;
+    --violet2:#6f8bff;
+    --text:#f3f2fb;
+    --sub:#8b8aa3;
+    --danger:#ff7a8a;
+    --mint:#5be3c4;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    font-family:'Pretendard',-apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic",Roboto,sans-serif;
+    color:var(--text);
+    padding-bottom:48px;
+    min-height:100%;
+    background:
+      radial-gradient(ellipse 80% 50% at 15% -10%, rgba(157,123,255,0.28), transparent 60%),
+      radial-gradient(ellipse 60% 40% at 100% 0%, rgba(111,139,255,0.22), transparent 55%),
+      radial-gradient(ellipse 70% 50% at 50% 100%, rgba(244,200,105,0.08), transparent 60%),
+      linear-gradient(180deg, var(--bg-1), var(--bg-2) 40%, var(--bg-1));
+    background-attachment:fixed;
+    position:relative;
+  }
+  body::before{
+    content:"";
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    opacity:0.5;
+    background-image:
+      radial-gradient(1.5px 1.5px at 20% 20%, #fff, transparent),
+      radial-gradient(1px 1px at 75% 10%, #fff, transparent),
+      radial-gradient(1px 1px at 40% 35%, #fff, transparent),
+      radial-gradient(1.5px 1.5px at 90% 45%, #fff, transparent),
+      radial-gradient(1px 1px at 60% 65%, #fff, transparent),
+      radial-gradient(1px 1px at 10% 70%, #fff, transparent),
+      radial-gradient(1.5px 1.5px at 85% 85%, #fff, transparent),
+      radial-gradient(1px 1px at 30% 90%, #fff, transparent);
+    background-size:100% 100%;
+    z-index:0;
+  }
+  header{
+    padding:34px 18px 20px;
+    position:sticky;
+    top:0;
+    background:linear-gradient(180deg, rgba(10,11,20,0.92) 65%, transparent);
+    backdrop-filter:blur(6px);
+    z-index:10;
+  }
+  header .inner{
+    max-width:520px;
+    margin:0 auto;
+    display:flex;
+    align-items:center;
+    gap:12px;
+  }
+  .moon{
+    width:44px;
+    height:44px;
+    border-radius:50%;
+    flex-shrink:0;
+    background:radial-gradient(circle at 35% 30%, #fff7e0, var(--gold) 45%, #c98f2e 100%);
+    box-shadow:0 0 22px rgba(244,200,105,0.55), 0 0 4px rgba(244,200,105,0.8);
+    animation:glow 4s ease-in-out infinite;
+  }
+  @keyframes glow{
+    0%,100%{box-shadow:0 0 18px rgba(244,200,105,0.45), 0 0 4px rgba(244,200,105,0.7);}
+    50%{box-shadow:0 0 30px rgba(244,200,105,0.7), 0 0 8px rgba(244,200,105,0.9);}
+  }
+  header h1{
+    margin:0;
+    font-size:23px;
+    font-weight:800;
+    letter-spacing:-0.02em;
+    background:linear-gradient(120deg, var(--gold2), var(--violet) 70%);
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+  }
+  header p{
+    margin:2px 0 0;
+    color:var(--sub);
+    font-size:12.5px;
+    letter-spacing:0.01em;
+  }
+  .container{
+    max-width:520px;
+    margin:0 auto;
+    padding:0 16px;
+    position:relative;
+    z-index:1;
+  }
+  .summary{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+    margin-bottom:20px;
+  }
+  .summary .card{
+    background:var(--card);
+    border:1px solid var(--border-soft);
+    border-radius:18px;
+    padding:16px 18px;
+    backdrop-filter:blur(14px);
+    position:relative;
+    overflow:hidden;
+  }
+  .summary .card.hero{
+    grid-column:1/3;
+    background:linear-gradient(135deg, rgba(157,123,255,0.22), rgba(244,200,105,0.10));
+    border:1px solid rgba(157,123,255,0.35);
+    padding:20px 20px;
+  }
+  .summary .card.hero::after{
+    content:"";
+    position:absolute;
+    right:-30px;
+    top:-30px;
+    width:120px;
+    height:120px;
+    background:radial-gradient(circle, rgba(244,200,105,0.35), transparent 70%);
+    border-radius:50%;
+  }
+  .summary .card .label{
+    font-size:11.5px;
+    color:var(--sub);
+    margin-bottom:8px;
+    display:flex;
+    align-items:center;
+    gap:5px;
+    letter-spacing:0.02em;
+  }
+  .summary .card .value{
+    font-size:19px;
+    font-weight:800;
+    letter-spacing:-0.01em;
+  }
+  .summary .card.hero .value{
+    font-size:30px;
+    background:linear-gradient(120deg,var(--gold2),var(--gold));
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+  }
+  .month-nav{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:14px;
+  }
+  .month-nav button{
+    background:var(--card);
+    border:1px solid var(--border-soft);
+    color:var(--text);
+    border-radius:12px;
+    width:36px;
+    height:36px;
+    font-size:17px;
+    cursor:pointer;
+    backdrop-filter:blur(10px);
+    transition:transform .15s ease, background .15s ease;
+  }
+  .month-nav button:active{
+    transform:scale(0.92);
+    background:var(--card-strong);
+  }
+  .month-nav .month-label{
+    font-size:15px;
+    font-weight:700;
+    letter-spacing:-0.01em;
+  }
+  form{
+    background:var(--card);
+    border:1px solid var(--border-soft);
+    border-radius:20px;
+    padding:18px;
+    margin-bottom:22px;
+    display:grid;
+    gap:11px;
+    backdrop-filter:blur(14px);
+    box-shadow:0 8px 30px rgba(0,0,0,0.25);
+  }
+  form h2{
+    margin:0 0 2px;
+    font-size:13.5px;
+    color:var(--violet);
+    font-weight:700;
+    letter-spacing:0.02em;
+    display:flex;
+    align-items:center;
+    gap:6px;
+  }
+  .row2{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+  }
+  label{
+    font-size:11.5px;
+    color:var(--sub);
+    display:block;
+    margin-bottom:5px;
+    letter-spacing:0.01em;
+  }
+  input, select{
+    width:100%;
+    background:rgba(255,255,255,0.05);
+    border:1px solid var(--border-soft);
+    color:var(--text);
+    padding:11px 13px;
+    border-radius:12px;
+    font-size:15px;
+    font-family:inherit;
+    transition:border-color .15s ease, background .15s ease;
+  }
+  input::placeholder{color:#5c5b73;}
+  input:focus, select:focus{
+    outline:none;
+    border-color:var(--violet);
+    background:rgba(157,123,255,0.08);
+  }
+  input[type=date]{color-scheme:dark;}
+  .btn{
+    background:linear-gradient(135deg, var(--violet), var(--violet2));
+    color:#fff;
+    border:none;
+    padding:13px;
+    border-radius:14px;
+    font-size:15px;
+    font-weight:700;
+    cursor:pointer;
+    margin-top:4px;
+    letter-spacing:0.01em;
+    box-shadow:0 6px 18px rgba(157,123,255,0.35);
+    transition:transform .12s ease, box-shadow .12s ease;
+  }
+  .btn:active{
+    transform:scale(0.97);
+    box-shadow:0 3px 10px rgba(157,123,255,0.3);
+  }
+  .btn.secondary{
+    background:var(--card);
+    color:var(--text);
+    border:1px solid var(--border-soft);
+    box-shadow:none;
+  }
+  .list-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:12px;
+    padding-left:2px;
+  }
+  .list-header h2{
+    font-size:13.5px;
+    margin:0;
+    color:var(--sub);
+    font-weight:700;
+    letter-spacing:0.02em;
+    text-transform:uppercase;
+  }
+  .entry{
+    background:var(--card);
+    border:1px solid var(--border-soft);
+    border-left:3px solid var(--gold);
+    border-radius:16px;
+    padding:14px 16px;
+    margin-bottom:10px;
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:10px;
+    backdrop-filter:blur(10px);
+    animation:rise .35s ease both;
+  }
+  @keyframes rise{
+    from{opacity:0; transform:translateY(6px);}
+    to{opacity:1; transform:translateY(0);}
+  }
+  .entry .info .date{
+    font-size:11.5px;
+    color:var(--sub);
+    margin-bottom:3px;
+    letter-spacing:0.02em;
+  }
+  .entry .info .store{
+    font-size:15.5px;
+    font-weight:700;
+    margin-bottom:2px;
+    letter-spacing:-0.01em;
+  }
+  .entry .info .customer{
+    font-size:12.5px;
+    color:var(--sub);
+  }
+  .entry .info .customer::before{
+    content:"👤 ";
+  }
+  .entry .right{
+    text-align:right;
+    display:flex;
+    flex-direction:column;
+    align-items:flex-end;
+    gap:7px;
+  }
+  .entry .amount{
+    font-size:16.5px;
+    font-weight:800;
+    background:linear-gradient(120deg, var(--mint), #8ff5da);
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+    white-space:nowrap;
+  }
+  .entry .actions{
+    display:flex;
+    gap:6px;
+  }
+  .entry .actions button{
+    background:none;
+    border:none;
+    color:var(--sub);
+    font-size:12px;
+    cursor:pointer;
+    padding:2px 6px;
+    border-radius:6px;
+    transition:color .15s ease, background .15s ease;
+  }
+  .entry .actions button.del:active{
+    color:var(--danger);
+    background:rgba(255,122,138,0.12);
+  }
+  .empty{
+    text-align:center;
+    color:var(--sub);
+    padding:50px 0;
+    font-size:14px;
+  }
+  .empty .em{
+    font-size:30px;
+    display:block;
+    margin-bottom:10px;
+    opacity:0.7;
+  }
+  .toolbar{
+    display:flex;
+    gap:8px;
+    margin-bottom:16px;
+  }
+  .toolbar .btn{
+    flex:1;
+    margin-top:0;
+    padding:11px;
+    font-size:12.5px;
+  }
+  input[type=file]{display:none;}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="inner">
+    <div class="moon"></div>
+    <div>
+      <h1>나이트워치</h1>
+      <p>나만 보는 밤의 수입 기록장</p>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+
+  <div class="month-nav">
+    <button id="prevMonth">‹</button>
+    <div class="month-label" id="monthLabel">2026년 8월</div>
+    <button id="nextMonth">›</button>
+  </div>
+
+  <div class="summary">
+    <div class="card hero">
+      <div class="label">✨ 이번 달 총 수입</div>
+      <div class="value" id="monthTotal">0원</div>
+    </div>
+    <div class="card">
+      <div class="label">📅 근무 건수</div>
+      <div class="value" id="monthCount">0건</div>
+    </div>
+    <div class="card">
+      <div class="label">🌙 누적 총 수입</div>
+      <div class="value" id="allTotal">0원</div>
+    </div>
+  </div>
+
+  <form id="entryForm">
+    <h2>＋ 새 기록 추가</h2>
+    <div class="row2">
+      <div>
+        <label for="date">날짜</label>
+        <input type="date" id="date" required>
+      </div>
+      <div>
+        <label for="amount">금액 (원)</label>
+        <input type="number" id="amount" placeholder="예: 30000" required min="0">
+      </div>
+    </div>
+    <div class="row2">
+      <div>
+        <label for="store">가게 이름</label>
+        <input type="text" id="store" placeholder="예: OO술집" list="storeList">
+        <datalist id="storeList"></datalist>
+      </div>
+      <div>
+        <label for="customer">손님 이름</label>
+        <input type="text" id="customer" placeholder="예: 홍길동">
+      </div>
+    </div>
+    <button type="submit" class="btn">기록 추가하기</button>
+  </form>
+
+  <div class="toolbar">
+    <button class="btn secondary" id="exportBtn">📤 백업 내보내기</button>
+    <button class="btn secondary" id="importBtn">📥 백업 불러오기</button>
+    <input type="file" id="importFile" accept="application/json">
+  </div>
+
+  <div class="list-header">
+    <h2 id="listTitle">이번 달 기록</h2>
+  </div>
+  <div id="entryList"></div>
+
+</div>
+
+<script>
+const STORAGE_KEY = 'alba-income-entries-v1';
+
+function loadEntries(){
+  try{
+    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+  }catch(e){ return []; }
+}
+function saveEntries(entries){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+}
+
+let entries = loadEntries();
+let viewDate = new Date();
+
+const dateInput = document.getElementById('date');
+const amountInput = document.getElementById('amount');
+const storeInput = document.getElementById('store');
+const customerInput = document.getElementById('customer');
+const form = document.getElementById('entryForm');
+const entryList = document.getElementById('entryList');
+const monthLabel = document.getElementById('monthLabel');
+const monthTotal = document.getElementById('monthTotal');
+const monthCount = document.getElementById('monthCount');
+const allTotal = document.getElementById('allTotal');
+const listTitle = document.getElementById('listTitle');
+const storeList = document.getElementById('storeList');
+
+// default date = today
+dateInput.value = new Date().toISOString().slice(0,10);
+
+function fmtWon(n){
+  return n.toLocaleString('ko-KR') + '원';
+}
+
+function monthKey(d){
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0');
+}
+
+function render(){
+  entries.sort((a,b) => b.date.localeCompare(a.date) || b.id - a.id);
+
+  const vk = monthKey(viewDate);
+  monthLabel.textContent = viewDate.getFullYear() + '년 ' + (viewDate.getMonth()+1) + '월';
+
+  const monthEntries = entries.filter(e => e.date.slice(0,7) === vk);
+  const mSum = monthEntries.reduce((s,e) => s + e.amount, 0);
+  const aSum = entries.reduce((s,e) => s + e.amount, 0);
+
+  monthTotal.textContent = fmtWon(mSum);
+  monthCount.textContent = monthEntries.length + '건';
+  allTotal.textContent = fmtWon(aSum);
+  listTitle.textContent = (viewDate.getMonth()+1) + '월 기록 (' + monthEntries.length + '건)';
+
+  // store autocomplete list
+  const stores = [...new Set(entries.map(e => e.store).filter(Boolean))];
+  storeList.innerHTML = stores.map(s => `<option value="${escapeHtml(s)}">`).join('');
+
+  if(monthEntries.length === 0){
+    entryList.innerHTML = '<div class="empty"><span class="em">🌌</span>이 달에는 기록이 없어요</div>';
+    return;
+  }
+
+  entryList.innerHTML = monthEntries.map((e, i) => `
+    <div class="entry" data-id="${e.id}" style="animation-delay:${Math.min(i*0.04,0.4)}s">
+      <div class="info">
+        <div class="date">${e.date}</div>
+        <div class="store">${escapeHtml(e.store || '가게 미입력')}</div>
+        <div class="customer">${escapeHtml(e.customer || '')}</div>
+      </div>
+      <div class="right">
+        <div class="amount">${fmtWon(e.amount)}</div>
+        <div class="actions">
+          <button class="del" data-action="del" data-id="${e.id}">삭제</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function escapeHtml(str){
+  return String(str).replace(/[&<>"']/g, m => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[m]));
+}
+
+form.addEventListener('submit', function(e){
+  e.preventDefault();
+  const entry = {
+    id: Date.now(),
+    date: dateInput.value,
+    amount: Number(amountInput.value) || 0,
+    store: storeInput.value.trim(),
+    customer: customerInput.value.trim()
+  };
+  entries.push(entry);
+  saveEntries(entries);
+  amountInput.value = '';
+  storeInput.value = '';
+  customerInput.value = '';
+  viewDate = new Date(entry.date);
+  render();
+});
+
+entryList.addEventListener('click', function(e){
+  const btn = e.target.closest('button[data-action="del"]');
+  if(!btn) return;
+  const id = Number(btn.dataset.id);
+  if(confirm('이 기록을 삭제할까요?')){
+    entries = entries.filter(en => en.id !== id);
+    saveEntries(entries);
+    render();
+  }
+});
+
+document.getElementById('prevMonth').addEventListener('click', () => {
+  viewDate = new Date(viewDate.getFullYear(), viewDate.getMonth()-1, 1);
+  render();
+});
+document.getElementById('nextMonth').addEventListener('click', () => {
+  viewDate = new Date(viewDate.getFullYear(), viewDate.getMonth()+1, 1);
+  render();
+});
+
+document.getElementById('exportBtn').addEventListener('click', () => {
+  const blob = new Blob([JSON.stringify(entries, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = '알바수입_백업_' + new Date().toISOString().slice(0,10) + '.json';
+  a.click();
+  URL.revokeObjectURL(url);
+});
+
+document.getElementById('importBtn').addEventListener('click', () => {
+  document.getElementById('importFile').click();
+});
+document.getElementById('importFile').addEventListener('change', function(e){
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = function(evt){
+    try{
+      const imported = JSON.parse(evt.target.result);
+      if(Array.isArray(imported)){
+        const existingIds = new Set(entries.map(en => en.id));
+        imported.forEach(en => {
+          if(en && en.date && !existingIds.has(en.id)){
+            entries.push(en);
+          }
+        });
+        saveEntries(entries);
+        render();
+        alert('불러오기 완료: ' + imported.length + '건 확인');
+      }else{
+        alert('올바른 백업 파일이 아니에요');
+      }
+    }catch(err){
+      alert('파일을 읽을 수 없어요');
+    }
+  };
+  reader.readAsText(file);
+});
+
+render();
+</script>
+
+</body>
+</html>
