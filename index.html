@@ -34,6 +34,7 @@
     --sub:#8b8aa3;
     --danger:#ff7a8a;
     --mint:#5be3c4;
+    --amber:#ffb454;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
   html,body{height:100%;}
@@ -96,12 +97,6 @@
     text-align:center;
     box-shadow:0 12px 40px rgba(0,0,0,0.4);
   }
-  .lock-card .moon{
-    width:52px;height:52px;border-radius:50%;
-    margin:0 auto 16px;
-    background:radial-gradient(circle at 35% 30%, #fff7e0, var(--gold) 45%, #c98f2e 100%);
-    box-shadow:0 0 22px rgba(244,200,105,0.55);
-  }
   .lock-card h2{
     margin:0 0 4px;
     font-size:19px;
@@ -152,19 +147,6 @@
     display:flex;
     align-items:center;
     gap:12px;
-  }
-  .moon{
-    width:44px;
-    height:44px;
-    border-radius:50%;
-    flex-shrink:0;
-    background:radial-gradient(circle at 35% 30%, #fff7e0, var(--gold) 45%, #c98f2e 100%);
-    box-shadow:0 0 22px rgba(244,200,105,0.55), 0 0 4px rgba(244,200,105,0.8);
-    animation:glow 4s ease-in-out infinite;
-  }
-  @keyframes glow{
-    0%,100%{box-shadow:0 0 18px rgba(244,200,105,0.45), 0 0 4px rgba(244,200,105,0.7);}
-    50%{box-shadow:0 0 30px rgba(244,200,105,0.7), 0 0 8px rgba(244,200,105,0.9);}
   }
   header h1{
     margin:0;
@@ -220,6 +202,12 @@
     background:radial-gradient(circle, rgba(244,200,105,0.35), transparent 70%);
     border-radius:50%;
   }
+  .summary .card.due{
+    grid-column:1/3;
+    background:linear-gradient(135deg, rgba(255,180,84,0.20), rgba(255,122,138,0.08));
+    border:1px solid rgba(255,180,84,0.35);
+    cursor:pointer;
+  }
   .summary .card .label{
     font-size:11.5px;
     color:var(--sub);
@@ -240,6 +228,10 @@
     -webkit-background-clip:text;
     background-clip:text;
     color:transparent;
+  }
+  .summary .card.due .value{
+    font-size:24px;
+    color:var(--amber);
   }
   .summary .card.expense .value{color:var(--danger);}
   .summary .card.income .value{color:var(--mint);}
@@ -273,7 +265,7 @@
 
   .tabs{
     display:flex;
-    gap:8px;
+    gap:6px;
     margin-bottom:16px;
     background:var(--card);
     border:1px solid var(--border-soft);
@@ -285,9 +277,9 @@
     border:none;
     background:transparent;
     color:var(--sub);
-    padding:10px;
+    padding:10px 4px;
     border-radius:10px;
-    font-size:14px;
+    font-size:13.5px;
     font-weight:700;
     cursor:pointer;
     transition:all .15s ease;
@@ -300,6 +292,10 @@
   .tabs button.active.expense-tab{
     background:linear-gradient(135deg, rgba(255,122,138,0.25), rgba(255,122,138,0.08));
     color:var(--danger);
+  }
+  .tabs button.active.due-tab{
+    background:linear-gradient(135deg, rgba(255,180,84,0.28), rgba(255,180,84,0.1));
+    color:var(--amber);
   }
 
   form{
@@ -391,12 +387,18 @@
     background:linear-gradient(135deg, var(--danger), #ff9fa8);
     box-shadow:0 6px 18px rgba(255,122,138,0.3);
   }
+  .btn.due-btn{
+    background:linear-gradient(135deg, var(--amber), #ffcf8a);
+    box-shadow:0 6px 18px rgba(255,180,84,0.3);
+    color:#3a2a08;
+  }
   .list-header{
     display:flex;
     justify-content:space-between;
     align-items:center;
     margin-bottom:12px;
     padding-left:2px;
+    gap:8px;
   }
   .list-header h2{
     font-size:13.5px;
@@ -421,6 +423,7 @@
     animation:rise .35s ease both;
   }
   .entry.expense{border-left-color:var(--danger);}
+  .entry.due{border-left-color:var(--amber);}
   @keyframes rise{
     from{opacity:0; transform:translateY(6px);}
     to{opacity:1; transform:translateY(0);}
@@ -470,9 +473,16 @@
     background-clip:text;
     color:transparent;
   }
+  .entry.due .amount{
+    background:linear-gradient(120deg, var(--amber), #ffe1a8);
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+  }
   .entry .actions{
     display:flex;
     gap:6px;
+    align-items:center;
   }
   .entry .actions button{
     background:none;
@@ -483,10 +493,18 @@
     padding:2px 6px;
     border-radius:6px;
     transition:color .15s ease, background .15s ease;
+    font-family:inherit;
   }
   .entry .actions button.del:active{
     color:var(--danger);
     background:rgba(255,122,138,0.12);
+  }
+  .entry .actions button.settle{
+    color:var(--mint);
+    border:1px solid rgba(91,227,196,0.4);
+    background:rgba(91,227,196,0.08);
+    font-weight:700;
+    padding:5px 10px;
   }
   .empty{
     text-align:center;
@@ -562,11 +580,16 @@
       <div class="label">🌙 누적 순수익</div>
       <div class="value" id="allNet">0원</div>
     </div>
+    <div class="card due" id="dueCard">
+      <div class="label">⏳ 미수금 합계 · 탭해서 보기</div>
+      <div class="value" id="totalDue">0원</div>
+    </div>
   </div>
 
   <div class="tabs">
     <button type="button" id="tabIncome" class="active income-tab">💰 수입</button>
     <button type="button" id="tabExpense" class="expense-tab">💸 지출</button>
+    <button type="button" id="tabDue" class="due-tab">⏳ 미수</button>
   </div>
 
   <form id="entryForm">
@@ -582,7 +605,7 @@
       </div>
     </div>
 
-    <div id="incomeFields" class="row2">
+    <div id="personFields" class="row2">
       <div>
         <label for="storeSelect">가게 이름</label>
         <select id="storeSelect">
@@ -688,7 +711,7 @@ const customerInput = document.getElementById('customer');
 const categorySelect = document.getElementById('categorySelect');
 const categoryCustom = document.getElementById('categoryCustom');
 const memoInput = document.getElementById('memo');
-const incomeFields = document.getElementById('incomeFields');
+const personFields = document.getElementById('personFields');
 const expenseFields = document.getElementById('expenseFields');
 const form = document.getElementById('entryForm');
 const formTitle = document.getElementById('formTitle');
@@ -699,9 +722,12 @@ const monthNet = document.getElementById('monthNet');
 const monthIncome = document.getElementById('monthIncome');
 const monthExpense = document.getElementById('monthExpense');
 const allNet = document.getElementById('allNet');
+const totalDueEl = document.getElementById('totalDue');
+const dueCard = document.getElementById('dueCard');
 const listTitle = document.getElementById('listTitle');
 const tabIncome = document.getElementById('tabIncome');
 const tabExpense = document.getElementById('tabExpense');
+const tabDue = document.getElementById('tabDue');
 
 dateInput.value = new Date().toISOString().slice(0,10);
 
@@ -718,15 +744,32 @@ function setTab(type){
   currentType = type;
   tabIncome.classList.toggle('active', type === 'income');
   tabExpense.classList.toggle('active', type === 'expense');
-  incomeFields.classList.toggle('hidden', type !== 'income');
+  tabDue.classList.toggle('active', type === 'due');
+  personFields.classList.toggle('hidden', type === 'expense');
   expenseFields.classList.toggle('hidden', type !== 'expense');
-  formTitle.textContent = type === 'income' ? '＋ 새 수입 기록 추가' : '＋ 새 지출 기록 추가';
-  submitBtn.textContent = type === 'income' ? '수입 추가하기' : '지출 추가하기';
-  submitBtn.classList.toggle('expense-btn', type === 'expense');
+
+  if(type === 'income'){
+    formTitle.textContent = '＋ 새 수입 기록 추가';
+    submitBtn.textContent = '수입 추가하기';
+    submitBtn.className = 'btn';
+  }else if(type === 'expense'){
+    formTitle.textContent = '＋ 새 지출 기록 추가';
+    submitBtn.textContent = '지출 추가하기';
+    submitBtn.className = 'btn expense-btn';
+  }else{
+    formTitle.textContent = '＋ 새 미수금 기록 추가';
+    submitBtn.textContent = '미수금 추가하기';
+    submitBtn.className = 'btn due-btn';
+  }
   render();
 }
 tabIncome.addEventListener('click', () => setTab('income'));
 tabExpense.addEventListener('click', () => setTab('expense'));
+tabDue.addEventListener('click', () => setTab('due'));
+dueCard.addEventListener('click', () => {
+  setTab('due');
+  document.getElementById('entryList').scrollIntoView({behavior:'smooth', block:'start'});
+});
 
 function fmtWon(n){
   return n.toLocaleString('ko-KR') + '원';
@@ -735,7 +778,14 @@ function monthKey(d){
   return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0');
 }
 function entryType(e){
-  return e.type === 'expense' ? 'expense' : 'income';
+  if(e.type === 'expense') return 'expense';
+  if(e.type === 'due') return 'due';
+  return 'income';
+}
+function getAmount(e){
+  if(e.amount !== undefined) return e.amount;
+  if(e.received !== undefined) return e.received; // backward-compat with old billed/received entries
+  return 0;
 }
 
 function render(){
@@ -745,26 +795,36 @@ function render(){
   monthLabel.textContent = viewDate.getFullYear() + '년 ' + (viewDate.getMonth()+1) + '월';
 
   const monthEntries = entries.filter(e => e.date.slice(0,7) === vk);
-  const mIncome = monthEntries.filter(e => entryType(e) === 'income').reduce((s,e) => s + e.amount, 0);
-  const mExpense = monthEntries.filter(e => entryType(e) === 'expense').reduce((s,e) => s + e.amount, 0);
-  const aIncome = entries.filter(e => entryType(e) === 'income').reduce((s,e) => s + e.amount, 0);
-  const aExpense = entries.filter(e => entryType(e) === 'expense').reduce((s,e) => s + e.amount, 0);
+  const mIncome = monthEntries.filter(e => entryType(e) === 'income').reduce((s,e) => s + getAmount(e), 0);
+  const mExpense = monthEntries.filter(e => entryType(e) === 'expense').reduce((s,e) => s + getAmount(e), 0);
+  const aIncome = entries.filter(e => entryType(e) === 'income').reduce((s,e) => s + getAmount(e), 0);
+  const aExpense = entries.filter(e => entryType(e) === 'expense').reduce((s,e) => s + getAmount(e), 0);
+  const totalDue = entries.filter(e => entryType(e) === 'due').reduce((s,e) => s + getAmount(e), 0);
 
   monthNet.textContent = fmtWon(mIncome - mExpense);
   monthIncome.textContent = fmtWon(mIncome);
   monthExpense.textContent = fmtWon(mExpense);
   allNet.textContent = fmtWon(aIncome - aExpense);
+  totalDueEl.textContent = fmtWon(totalDue);
 
-  const typeEntries = monthEntries.filter(e => entryType(e) === currentType);
-  listTitle.textContent = (viewDate.getMonth()+1) + '월 ' + (currentType === 'income' ? '수입' : '지출') + ' 기록 (' + typeEntries.length + '건)';
+  const typeLabel = currentType === 'income' ? '수입' : (currentType === 'expense' ? '지출' : '미수금');
 
-  if(typeEntries.length === 0){
-    entryList.innerHTML = '<div class="empty"><span class="em">🌌</span>이 달에는 ' + (currentType === 'income' ? '수입' : '지출') + ' 기록이 없어요</div>';
+  let listSource;
+  if(currentType === 'due'){
+    listSource = entries.filter(e => entryType(e) === 'due');
+    listTitle.textContent = '미수금 목록 (' + listSource.length + '건)';
+  }else{
+    listSource = monthEntries.filter(e => entryType(e) === currentType);
+    listTitle.textContent = (viewDate.getMonth()+1) + '월 ' + typeLabel + ' 기록 (' + listSource.length + '건)';
+  }
+
+  if(listSource.length === 0){
+    entryList.innerHTML = '<div class="empty"><span class="em">🌌</span>' + (currentType === 'due' ? '미수금이 없어요' : ('이 달에는 ' + typeLabel + ' 기록이 없어요')) + '</div>';
     return;
   }
 
-  entryList.innerHTML = typeEntries.map((e, i) => {
-    const sign = currentType === 'expense' ? '-' : '';
+  entryList.innerHTML = listSource.map((e, i) => {
+    const amt = getAmount(e);
     if(currentType === 'income'){
       return `
         <div class="entry" data-id="${e.id}" style="animation-delay:${Math.min(i*0.04,0.4)}s">
@@ -774,14 +834,14 @@ function render(){
             <div class="customer">${escapeHtml(e.customer || '')}</div>
           </div>
           <div class="right">
-            <div class="amount">${sign}${fmtWon(e.amount)}</div>
+            <div class="amount">${fmtWon(amt)}</div>
             <div class="actions">
               <button class="del" data-action="del" data-id="${e.id}">삭제</button>
             </div>
           </div>
         </div>
       `;
-    }else{
+    }else if(currentType === 'expense'){
       return `
         <div class="entry expense" data-id="${e.id}" style="animation-delay:${Math.min(i*0.04,0.4)}s">
           <div class="info">
@@ -790,8 +850,25 @@ function render(){
             <div class="memo">${escapeHtml(e.memo || '')}</div>
           </div>
           <div class="right">
-            <div class="amount">${sign}${fmtWon(e.amount)}</div>
+            <div class="amount">-${fmtWon(amt)}</div>
             <div class="actions">
+              <button class="del" data-action="del" data-id="${e.id}">삭제</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }else{
+      return `
+        <div class="entry due" data-id="${e.id}" style="animation-delay:${Math.min(i*0.04,0.4)}s">
+          <div class="info">
+            <div class="date">${e.date}</div>
+            <div class="store">${escapeHtml(e.store || '가게 미입력')}</div>
+            <div class="customer">${escapeHtml(e.customer || '')}</div>
+          </div>
+          <div class="right">
+            <div class="amount">${fmtWon(amt)}</div>
+            <div class="actions">
+              <button class="settle" data-action="settle" data-id="${e.id}">완납처리</button>
               <button class="del" data-action="del" data-id="${e.id}">삭제</button>
             </div>
           </div>
@@ -809,20 +886,11 @@ function escapeHtml(str){
 
 form.addEventListener('submit', function(e){
   e.preventDefault();
-  const amount = Number(amountInput.value) || 0;
   const date = dateInput.value;
+  const amount = Number(amountInput.value) || 0;
 
   let entry;
-  if(currentType === 'income'){
-    const store = storeSelect.value === '__custom__' ? storeCustom.value.trim() : storeSelect.value;
-    entry = {
-      id: Date.now(),
-      type: 'income',
-      date, amount,
-      store,
-      customer: customerInput.value.trim()
-    };
-  }else{
+  if(currentType === 'expense'){
     const category = categorySelect.value === '__custom__' ? categoryCustom.value.trim() : categorySelect.value;
     entry = {
       id: Date.now(),
@@ -830,6 +898,15 @@ form.addEventListener('submit', function(e){
       date, amount,
       category,
       memo: memoInput.value.trim()
+    };
+  }else{
+    const store = storeSelect.value === '__custom__' ? storeCustom.value.trim() : storeSelect.value;
+    entry = {
+      id: Date.now(),
+      type: currentType, // 'income' or 'due'
+      date, amount,
+      store,
+      customer: customerInput.value.trim()
     };
   }
 
@@ -849,13 +926,26 @@ form.addEventListener('submit', function(e){
 });
 
 entryList.addEventListener('click', function(e){
-  const btn = e.target.closest('button[data-action="del"]');
-  if(!btn) return;
-  const id = Number(btn.dataset.id);
-  if(confirm('이 기록을 삭제할까요?')){
-    entries = entries.filter(en => en.id !== id);
-    saveEntries(entries);
-    render();
+  const delBtn = e.target.closest('button[data-action="del"]');
+  if(delBtn){
+    const id = Number(delBtn.dataset.id);
+    if(confirm('이 기록을 삭제할까요?')){
+      entries = entries.filter(en => en.id !== id);
+      saveEntries(entries);
+      render();
+    }
+    return;
+  }
+  const settleBtn = e.target.closest('button[data-action="settle"]');
+  if(settleBtn){
+    const id = Number(settleBtn.dataset.id);
+    const target = entries.find(en => en.id === id);
+    if(target && confirm('입금 받으셨나요? 수입으로 옮기고 미수 목록에서 지울게요.')){
+      target.type = 'income';
+      target.date = new Date().toISOString().slice(0,10);
+      saveEntries(entries);
+      render();
+    }
   }
 });
 
