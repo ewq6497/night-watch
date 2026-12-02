@@ -557,6 +557,8 @@
 
 <div class="container">
 
+  <div id="backupNotice" class="hidden" role="button" style="margin:0 0 14px;padding:12px 14px;border-radius:14px;background:rgba(255,180,84,0.12);border:1px solid rgba(255,180,84,0.35);color:var(--amber);font-size:13px;font-weight:600;cursor:pointer;"></div>
+
   <div class="month-nav">
     <button id="prevMonth">‹</button>
     <div class="month-label" id="monthLabel">2026년 8월</div>
@@ -645,8 +647,12 @@
   <div class="toolbar">
     <button class="btn secondary" id="exportBtn">📤 백업 내보내기</button>
     <button class="btn secondary" id="importBtn">📥 백업 불러오기</button>
-    <input type="file" id="importFile" accept="application/json">
+    <input type="file" id="importFile" accept="application/json,.json,text/plain,.txt">
   </div>
+  <div class="toolbar" style="margin-top:-8px;">
+    <button class="btn secondary" id="shareBtn">💬 카톡·드라이브로 백업 보내기</button>
+  </div>
+  <div id="backupInfo" style="font-size:12px;color:var(--sub);margin:-8px 2px 16px;line-height:1.6;"></div>
 
   <div class="list-header">
     <h2 id="listTitle">이번 달 수입 기록</h2>
@@ -706,6 +712,7 @@ function loadEntries(){
 }
 function saveEntries(entries){
   localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+  markChanged();
 }
 
 let entries = loadEntries();
@@ -968,13 +975,17 @@ document.getElementById('nextMonth').addEventListener('click', () => {
 });
 
 document.getElementById('exportBtn').addEventListener('click', () => {
+  if(!entries.length){ alert('백업할 기록이 없어요'); return; }
   const blob = new Blob([JSON.stringify(entries, null, 2)], {type:'application/json'});
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
   a.download = 'projectx_백업_' + new Date().toISOString().slice(0,10) + '.json';
+  document.body.appendChild(a);
   a.click();
-  URL.revokeObjectURL(url);
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+  markBackedUp();
 });
 
 document.getElementById('importBtn').addEventListener('click', () => {
@@ -995,6 +1006,7 @@ document.getElementById('importFile').addEventListener('change', function(e){
           }
         });
         saveEntries(entries);
+        if(entries.length === imported.length) markBackedUp();
         render();
         alert('불러오기 완료: ' + imported.length + '건 확인');
       }else{
@@ -1006,6 +1018,66 @@ document.getElementById('importFile').addEventListener('change', function(e){
   };
   reader.readAsText(file);
 });
+
+/* ---------- 백업 알림 / 보내기 (2026-12 추가) ---------- */
+const BACKUP_META_KEY = 'px-backup-meta';
+const backupNotice = document.getElementById('backupNotice');
+const backupInfo = document.getElementById('backupInfo');
+let backupMeta = { at: 0, changes: 0 };
+(function(){
+  let seen = false;
+  try{
+    const m = JSON.parse(localStorage.getItem(BACKUP_META_KEY));
+    if(m){ seen = true; backupMeta = { at: m.at || 0, changes: m.changes || 0 }; }
+  }catch(e){}
+  if(!seen && entries.length) backupMeta.changes = 1;
+})();
+function saveBackupMeta(){
+  try{ localStorage.setItem(BACKUP_META_KEY, JSON.stringify(backupMeta)); }catch(e){}
+}
+function markChanged(){
+  backupMeta.changes += 1;
+  saveBackupMeta();
+  renderBackup();
+}
+function markBackedUp(){
+  backupMeta = { at: Date.now(), changes: 0 };
+  saveBackupMeta();
+  renderBackup();
+}
+function renderBackup(){
+  let msg = '';
+  if(entries.length && backupMeta.changes){
+    if(!backupMeta.at){
+      msg = '아직 백업한 적이 없어요';
+    }else{
+      const days = Math.floor((Date.now() - backupMeta.at) / 86400000);
+      if(days >= 7) msg = '마지막 백업이 ' + days + '일 전이에요';
+    }
+  }
+  backupNotice.classList.toggle('hidden', !msg);
+  backupNotice.textContent = msg ? '⚠️ ' + msg + ' · 눌러서 백업 보내기' : '';
+  const d = backupMeta.at ? new Date(backupMeta.at) : null;
+  backupInfo.textContent = (d ? '마지막 백업: ' + (d.getMonth()+1) + '월 ' + d.getDate() + '일' : '백업 기록 없음')
+    + ' · 기록은 이 핸드폰 브라우저 안에만 저장돼요. 사용 기록을 지우거나 앱을 삭제하면 함께 사라지니, 백업을 카톡 나에게 보내기나 드라이브에 보내 두세요.';
+}
+document.getElementById('shareBtn').addEventListener('click', () => {
+  if(!entries.length){ alert('백업할 기록이 없어요'); return; }
+  try{
+    const name = 'projectx_백업_' + new Date().toISOString().slice(0,10) + '.txt';
+    const file = new File([JSON.stringify(entries, null, 2)], name, {type:'text/plain'});
+    if(navigator.canShare && navigator.canShare({files:[file]})){
+      navigator.share({files:[file], title:'백업'}).then(markBackedUp).catch(() => {});
+      return;
+    }
+  }catch(e){}
+  document.getElementById('exportBtn').click();
+});
+backupNotice.addEventListener('click', () => document.getElementById('shareBtn').click());
+if(navigator.storage && navigator.storage.persist){
+  navigator.storage.persisted().then(p => p || navigator.storage.persist()).catch(() => {});
+}
+renderBackup();
 
 render();
 </script>
