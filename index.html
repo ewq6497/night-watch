@@ -8,6 +8,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="theme-color" content="#0a0b14">
+<meta name="color-scheme" content="dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Project: X">
@@ -530,6 +531,43 @@
     font-size:12.5px;
   }
   input[type=file]{display:none;}
+  /* 좁은 화면·긴 이름·큰 금액에서 넘치지 않게 */
+  .summary, .row2{grid-template-columns:minmax(0,1fr) minmax(0,1fr);}
+  .row2 > div{min-width:0;}
+  .summary .card .value{overflow-wrap:anywhere;}
+  .entry .info{min-width:0; overflow-wrap:anywhere;}
+  .entry .right{flex:none;}
+  .entry .info .customer:empty, .entry .info .memo:empty{display:none;}
+
+  /* 어떤 환경에서도 어두운 바탕과 글자가 유지되도록 */
+  :root{
+    color-scheme:dark;
+    --night-bg:
+      radial-gradient(ellipse 80% 50% at 15% -10%, rgba(157,123,255,0.28), transparent 60%),
+      radial-gradient(ellipse 60% 40% at 100% 0%, rgba(111,139,255,0.22), transparent 55%),
+      radial-gradient(ellipse 70% 50% at 50% 100%, rgba(244,200,105,0.08), transparent 60%),
+      linear-gradient(180deg, #0a0b14, #12101f 40%, #0a0b14);
+  }
+  html::before{
+    content:""; position:fixed; inset:0; z-index:-1; pointer-events:none;
+    background-color:#0a0b14;
+    background-image:var(--night-bg);
+  }
+  #lockScreen{background-color:#0a0b14;}
+  #lockScreen::before{
+    content:""; position:absolute; inset:0; z-index:-1;
+    background-color:#0a0b14;
+    background-image:var(--night-bg);
+  }
+  header h1, .lock-card h2{background:none; color:var(--gold2);}
+  .summary .card.hero .value{background:none; color:var(--gold);}
+  .entry .amount{background:none; color:var(--mint);}
+  .entry.expense .amount{background:none; color:var(--danger);}
+  .entry.due .amount{background:none; color:var(--amber);}
+  .btn{background-color:var(--violet);}
+  .btn.secondary{background-color:rgba(255,255,255,0.045);}
+  .btn.expense-btn{background-color:var(--danger);}
+  .btn.due-btn{background-color:var(--amber);}
 </style>
 </head>
 <body>
@@ -705,14 +743,60 @@ lockInput.addEventListener('input', function(){
 });
 
 /* ---------- Data ---------- */
-function loadEntries(){
+function parseEntries(raw){
   try{
-    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
-  }catch(e){ return []; }
+    const v = JSON.parse(raw);
+    return Array.isArray(v) ? v.filter(e => e && typeof e.date === 'string') : null;
+  }catch(e){ return null; }
 }
-function saveEntries(entries){
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+function loadEntries(){
+  let raw = null;
+  try{ raw = localStorage.getItem(STORAGE_KEY); }catch(e){ return []; }
+  if(raw === null) return [];
+  const v = parseEntries(raw);
+  if(v === null){
+    // 저장된 내용이 깨져 있으면 덮어쓰기 전에 원본을 따로 남겨 둔다
+    try{ localStorage.setItem(STORAGE_KEY + '-broken', raw); }catch(e2){}
+    return [];
+  }
+  return v;
+}
+let unsavedChanges = false;
+function saveEntries(entries, silent){
+  try{
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+  }catch(e){
+    unsavedChanges = true;
+    if(!silent) alert('기록을 저장하지 못했어요. 핸드폰 저장 공간을 확인해 주세요.\n지금 보이는 기록은 앱을 닫으면 사라질 수 있으니 "백업 내보내기"를 먼저 눌러 주세요.');
+    return false;
+  }
+  unsavedChanges = false;
   markChanged();
+  return true;
+}
+// 다른 창에서 바뀐 기록을 따라가고, 저장소가 비워졌으면 화면의 기록을 다시 저장한다
+function syncFromStorage(){
+  if(unsavedChanges){ saveEntries(entries, true); return; }
+  let raw = null;
+  try{ raw = localStorage.getItem(STORAGE_KEY); }catch(e){ return; }
+  if(raw === null){
+    if(entries.length) saveEntries(entries, true);
+    return;
+  }
+  if(raw === JSON.stringify(entries)) return;
+  const v = parseEntries(raw);
+  if(v === null) return; // 저장된 내용이 깨져 있으면 화면의 기록을 유지한다
+  entries = v;
+  render();
+  renderBackup();
+}
+function stableId(en){
+  const copy = Object.assign({}, en);
+  delete copy.id;
+  const s = JSON.stringify(copy);
+  let h = 0;
+  for(let i = 0; i < s.length; i++){ h = (Math.imul(h, 31) + s.charCodeAt(i)) | 0; }
+  return 8000000000000000 + (h >>> 0);
 }
 
 let entries = loadEntries();
@@ -799,9 +883,8 @@ function entryType(e){
   return 'income';
 }
 function getAmount(e){
-  if(e.amount !== undefined) return e.amount;
-  if(e.received !== undefined) return e.received; // backward-compat with old billed/received entries
-  return 0;
+  const v = e.amount !== undefined ? e.amount : e.received; // received: 예전 형식 호환
+  return Number(v) || 0;
 }
 
 function render(){
@@ -902,6 +985,7 @@ function escapeHtml(str){
 
 form.addEventListener('submit', function(e){
   e.preventDefault();
+  syncFromStorage();
   const date = dateInput.value;
   const amount = Number(amountInput.value) || 0;
 
@@ -942,6 +1026,8 @@ form.addEventListener('submit', function(e){
 });
 
 entryList.addEventListener('click', function(e){
+  if(!e.target.closest('button[data-action]')) return;
+  syncFromStorage();
   const delBtn = e.target.closest('button[data-action="del"]');
   if(delBtn){
     const id = Number(delBtn.dataset.id);
@@ -999,16 +1085,25 @@ document.getElementById('importFile').addEventListener('change', function(e){
     try{
       const imported = JSON.parse(evt.target.result);
       if(Array.isArray(imported)){
+        syncFromStorage();
         const existingIds = new Set(entries.map(en => en.id));
+        let added = 0;
         imported.forEach(en => {
-          if(en && en.date && !existingIds.has(en.id)){
+          if(!en || typeof en !== 'object' || typeof en.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(en.date)) return;
+          if(en.amount !== undefined) en.amount = Number(en.amount) || 0;
+          if(en.received !== undefined) en.received = Number(en.received) || 0;
+          const nid = Number(en.id);
+          en.id = (en.id !== undefined && en.id !== null && en.id !== '' && isFinite(nid)) ? nid : stableId(en);
+          if(!existingIds.has(en.id)){
             entries.push(en);
+            existingIds.add(en.id);
+            added++;
           }
         });
         saveEntries(entries);
-        if(entries.length === imported.length) markBackedUp();
+        if(entries.length === added) markBackedUp();
         render();
-        alert('불러오기 완료: ' + imported.length + '건 확인');
+        alert('불러오기 완료: ' + imported.length + '건 중 ' + added + '건 추가');
       }else{
         alert('올바른 백업 파일이 아니에요');
       }
@@ -1017,6 +1112,7 @@ document.getElementById('importFile').addEventListener('change', function(e){
     }
   };
   reader.readAsText(file);
+  e.target.value = '';
 });
 
 /* ---------- 백업 알림 / 보내기 (2026-12 추가) ---------- */
@@ -1078,6 +1174,13 @@ if(navigator.storage && navigator.storage.persist){
   navigator.storage.persisted().then(p => p || navigator.storage.persist()).catch(() => {});
 }
 renderBackup();
+
+window.addEventListener('storage', e => {
+  if(e.key === STORAGE_KEY || e.key === null) syncFromStorage();
+});
+document.addEventListener('visibilitychange', () => {
+  if(document.visibilityState === 'visible') syncFromStorage();
+});
 
 render();
 </script>
