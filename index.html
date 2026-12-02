@@ -568,6 +568,32 @@
   .btn.secondary{background-color:rgba(255,255,255,0.045);}
   .btn.expense-btn{background-color:var(--danger);}
   .btn.due-btn{background-color:var(--amber);}
+
+  /* 통계·관리 화면 */
+  .panel{background:var(--card);border:1px solid var(--border-soft);border-radius:18px;padding:16px;margin-bottom:16px;}
+  .panel h3{margin:0 0 10px;font-size:13px;color:var(--violet);font-weight:700;letter-spacing:0.02em;}
+  .panel h3:not(:first-child){margin-top:20px;}
+  .panel .note{font-size:12px;color:var(--sub);line-height:1.6;margin:12px 0 0;}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;}
+  .chip{display:inline-flex;align-items:center;gap:2px;padding:6px 4px 6px 12px;border-radius:999px;border:1px solid var(--border);font-size:13px;max-width:100%;overflow-wrap:anywhere;}
+  .chip button{background:none;border:none;color:var(--sub);font-size:16px;line-height:1;cursor:pointer;padding:2px 8px;font-family:inherit;}
+  .chips .none{font-size:12.5px;color:var(--sub);line-height:1.6;}
+  .addrow{display:flex;gap:8px;}
+  .addrow input{flex:1;min-width:0;}
+  .addrow .btn{margin-top:0;padding:0 16px;font-size:13px;flex:none;}
+  .stat-row{margin-bottom:11px;}
+  .stat-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13.5px;margin-bottom:5px;}
+  .stat-top span{min-width:0;overflow-wrap:anywhere;}
+  .stat-top small{color:var(--sub);margin-left:5px;font-size:11.5px;}
+  .stat-top b{white-space:nowrap;}
+  .stat-bar{height:6px;border-radius:999px;background-color:rgba(255,255,255,0.07);overflow:hidden;}
+  .stat-bar i{display:block;height:100%;border-radius:999px;background-color:var(--mint);}
+  .stat-bar.exp i{background-color:var(--danger);}
+  .stat-bar.due i{background-color:var(--amber);}
+  .stat-sub{font-size:11.5px;color:var(--sub);margin-top:4px;}
+  .stat-empty{font-size:12.5px;color:var(--sub);}
+  .entry .actions{flex-wrap:wrap;justify-content:flex-end;}
+  .entry .actions button.edit:active{color:var(--violet);background:rgba(157,123,255,0.12);}
 </style>
 </head>
 <body>
@@ -575,10 +601,11 @@
 <div id="lockScreen">
   <div class="lock-card" id="lockCard">
     <h2>Project: X</h2>
-    <p>비밀번호를 입력하세요</p>
+    <p id="lockMsg">비밀번호를 입력하세요</p>
     <form id="lockForm">
       <input type="password" id="lockInput" inputmode="numeric" maxlength="12" placeholder="••••" autocomplete="off" required>
-      <button type="submit" class="btn">잠금 해제</button>
+      <button type="submit" class="btn" id="lockBtn">잠금 해제</button>
+      <button type="button" class="btn secondary hidden" id="lockCancel">취소</button>
       <div class="error" id="lockError"></div>
     </form>
   </div>
@@ -599,7 +626,7 @@
 
   <div class="month-nav">
     <button id="prevMonth">‹</button>
-    <div class="month-label" id="monthLabel">2026년 8월</div>
+    <div class="month-label" id="monthLabel"></div>
     <button id="nextMonth">›</button>
   </div>
 
@@ -648,15 +675,8 @@
     <div id="personFields" class="row2">
       <div>
         <label for="storeSelect">가게 이름</label>
-        <select id="storeSelect">
-          <option value="에테르">에테르</option>
-          <option value="타이밍">타이밍</option>
-          <option value="세이랜">세이랜</option>
-          <option value="퍼펙트">퍼펙트</option>
-          <option value="트리니티">트리니티</option>
-          <option value="__custom__">직접입력...</option>
-        </select>
-        <input type="text" id="storeCustom" placeholder="가게 이름 직접 입력" class="hidden" style="margin-top:8px;">
+        <select id="storeSelect"></select>
+        <input type="text" id="storeCustom" placeholder="가게 이름 직접 입력" maxlength="20" class="hidden" style="margin-top:8px;">
       </div>
       <div>
         <label for="customer">손님 이름</label>
@@ -667,11 +687,8 @@
     <div id="expenseFields" class="row2 hidden">
       <div>
         <label for="categorySelect">지출 항목</label>
-        <select id="categorySelect">
-          <option value="콜비">콜비</option>
-          <option value="__custom__">직접입력...</option>
-        </select>
-        <input type="text" id="categoryCustom" placeholder="지출 항목 직접 입력" class="hidden" style="margin-top:8px;">
+        <select id="categorySelect"></select>
+        <input type="text" id="categoryCustom" placeholder="지출 항목 직접 입력" maxlength="20" class="hidden" style="margin-top:8px;">
       </div>
       <div>
         <label for="memo">메모 (선택)</label>
@@ -679,21 +696,46 @@
       </div>
     </div>
 
-    <button type="submit" class="btn" id="submitBtn">기록 추가하기</button>
+    <button type="submit" class="btn" id="submitBtn">수입 추가하기</button>
+    <button type="button" class="btn secondary hidden" id="cancelEditBtn">수정 취소</button>
   </form>
 
   <div class="toolbar">
-    <button class="btn secondary" id="exportBtn">📤 백업 내보내기</button>
-    <button class="btn secondary" id="importBtn">📥 백업 불러오기</button>
+    <button type="button" class="btn secondary" id="statsBtn">📊 통계</button>
+    <button type="button" class="btn secondary" id="manageBtn">⚙️ 관리</button>
+  </div>
+  <div id="statsPanel" class="panel hidden"></div>
+  <div id="managePanel" class="panel hidden">
+    <h3>가게 목록</h3>
+    <div class="chips" id="storeChips"></div>
+    <div class="addrow">
+      <input type="text" id="storeAdd" placeholder="가게 이름 추가" maxlength="20">
+      <button type="button" class="btn secondary" id="storeAddBtn">추가</button>
+    </div>
+    <h3>지출 항목</h3>
+    <div class="chips" id="catChips"></div>
+    <div class="addrow">
+      <input type="text" id="catAdd" placeholder="지출 항목 추가" maxlength="20">
+      <button type="button" class="btn secondary" id="catAddBtn">추가</button>
+    </div>
+    <h3>잠금</h3>
+    <button type="button" class="btn secondary" id="changePinBtn" style="width:100%;margin-top:0;">🔑 비밀번호 변경</button>
+    <p class="note">가게·지출 항목과 비밀번호는 이 핸드폰에만 저장돼요. 기록을 입력할 때 "직접입력"으로 적은 이름은 목록에 자동으로 추가돼요. 비밀번호를 잊어버리면 앱 안에서는 풀 수 없어요.</p>
+    <p class="note">기록도 이 핸드폰 브라우저 안에만 저장돼요. 사용 기록을 지우거나 앱을 삭제하면 함께 사라지니, 백업을 카톡 나에게 보내기나 드라이브에 보내 두세요.</p>
+  </div>
+
+  <div class="toolbar">
+    <button type="button" class="btn secondary" id="exportBtn">📤 백업 내보내기</button>
+    <button type="button" class="btn secondary" id="importBtn">📥 백업 불러오기</button>
     <input type="file" id="importFile" accept="application/json,.json,text/plain,.txt">
   </div>
   <div class="toolbar" style="margin-top:-8px;">
-    <button class="btn secondary" id="shareBtn">💬 카톡·드라이브로 백업 보내기</button>
+    <button type="button" class="btn secondary" id="shareBtn">💬 카톡·드라이브로 백업 보내기</button>
   </div>
   <div id="backupInfo" style="font-size:12px;color:var(--sub);margin:-8px 2px 16px;line-height:1.6;"></div>
 
   <div class="list-header">
-    <h2 id="listTitle">이번 달 수입 기록</h2>
+    <h2 id="listTitle"></h2>
   </div>
   <div id="entryList"></div>
 
@@ -701,48 +743,202 @@
 
 <script>
 const STORAGE_KEY = 'alba-income-entries-v1';
-const APP_PASSWORD = '9198';
 const LOCK_KEY = 'px-unlocked';
-const STORES = ['에테르','타이밍','세이랜','퍼펙트','트리니티'];
+const PIN_KEY = 'px-pin';
+const STORES_KEY = 'px-stores';
+const CATS_KEY = 'px-categories';
+const BACKUP_META_KEY = 'px-backup-meta';
+const CUSTOM = '__custom__';
 
-/* ---------- Lock screen ---------- */
-const lockScreen = document.getElementById('lockScreen');
-const lockCard = document.getElementById('lockCard');
-const lockForm = document.getElementById('lockForm');
-const lockInput = document.getElementById('lockInput');
-const lockError = document.getElementById('lockError');
+const $ = id => document.getElementById(id);
 
-if(sessionStorage.getItem(LOCK_KEY) === '1'){
-  lockScreen.classList.add('hidden');
-}else{
-  setTimeout(() => lockInput.focus(), 200);
+/* ---------- 공통 ---------- */
+// 기존 방식 유지: 오전 9시에 날짜가 다음 날로 넘어간다
+function todayStr(){
+  return new Date().toISOString().slice(0,10);
+}
+function escapeHtml(str){
+  return String(str).replace(/[&<>"']/g, m => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[m]));
+}
+function fmtWon(n){
+  return (Number(n) || 0).toLocaleString('ko-KR') + '원';
+}
+function monthKey(d){
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0');
+}
+function entryType(e){
+  if(e.type === 'expense') return 'expense';
+  if(e.type === 'due') return 'due';
+  return 'income';
+}
+function getAmount(e){
+  const v = e.amount !== undefined ? e.amount : e.received; // received: 예전 형식 호환
+  return Number(v) || 0;
+}
+function uniqNames(list){
+  const out = [];
+  list.forEach(s => {
+    const t = typeof s === 'string' ? s.trim() : '';
+    if(t && !out.includes(t)) out.push(t);
+  });
+  return out;
 }
 
-function tryUnlock(){
-  if(lockInput.value === APP_PASSWORD){
-    sessionStorage.setItem(LOCK_KEY, '1');
-    lockScreen.classList.add('hidden');
-  }else{
-    lockError.textContent = '비밀번호가 올바르지 않아요';
-    lockCard.classList.remove('shake');
-    void lockCard.offsetWidth;
-    lockCard.classList.add('shake');
-    lockInput.value = '';
-    lockInput.focus();
+/* ---------- 잠금 (비밀번호는 이 핸드폰에만 저장) ---------- */
+const lockScreen = $('lockScreen');
+const lockCard = $('lockCard');
+const lockForm = $('lockForm');
+const lockInput = $('lockInput');
+const lockError = $('lockError');
+const lockMsg = $('lockMsg');
+const lockBtn = $('lockBtn');
+const lockCancel = $('lockCancel');
+let lockMode = 'unlock'; // unlock | verify | setup1 | setup2
+let pendingPin = '';
+let changingPin = false;
+let lockBusy = false;
+let unlocked = false;
+// 잠금 화면이 떠 있는 동안에는 뒤쪽 화면을 누르거나 키보드로 고를 수 없게 한다
+const behindLock = [document.querySelector('header'), document.querySelector('.container')];
+function setBehindLock(on){
+  behindLock.forEach(el => { if(el) el.inert = on; });
+}
+
+function readPin(){
+  try{
+    const p = JSON.parse(localStorage.getItem(PIN_KEY));
+    return (p && typeof p.hash === 'string' && typeof p.salt === 'string') ? p : null;
+  }catch(e){ return null; }
+}
+function canSha(){
+  return !!(window.crypto && crypto.subtle && window.TextEncoder);
+}
+// 저장할 때 쓴 방식(algo)으로만 확인한다. 확인할 수 없는 환경이면 null
+async function hashPin(pin, salt, algo){
+  const text = salt + ':' + pin;
+  if(algo === 'sha256'){
+    if(!canSha()) return null;
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
+  }
+  let h = 2166136261;
+  for(let i = 0; i < text.length; i++){ h ^= text.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return 'f' + (h >>> 0).toString(16);
+}
+function newSalt(){
+  const a = new Uint8Array(8);
+  if(window.crypto && crypto.getRandomValues) crypto.getRandomValues(a);
+  else for(let i = 0; i < a.length; i++) a[i] = Math.floor(Math.random() * 256);
+  return Array.from(a).map(b => b.toString(16).padStart(2,'0')).join('');
+}
+function setLockMode(mode){
+  lockMode = mode;
+  const t = {
+    unlock: ['비밀번호를 입력하세요', '잠금 해제'],
+    verify: ['지금 쓰는 비밀번호를 입력하세요', '확인'],
+    setup1: ['새 비밀번호를 정해 주세요 (숫자 4자리 이상)', '다음'],
+    setup2: ['확인을 위해 한 번 더 입력해 주세요', '비밀번호 저장']
+  }[mode];
+  lockMsg.textContent = t[0];
+  lockBtn.textContent = t[1];
+  lockInput.value = '';
+  lockError.textContent = '';
+  lockCancel.classList.toggle('hidden', !(changingPin && unlocked));
+  lockScreen.classList.remove('hidden');
+  setBehindLock(true);
+  setTimeout(() => lockInput.focus(), 200);
+}
+function lockFail(msg){
+  lockError.textContent = msg;
+  lockCard.classList.remove('shake');
+  void lockCard.offsetWidth;
+  lockCard.classList.add('shake');
+  lockInput.value = '';
+  lockInput.focus();
+}
+function unlockDone(){
+  try{ sessionStorage.setItem(LOCK_KEY, '1'); }catch(e){}
+  unlocked = true;
+  changingPin = false;
+  pendingPin = '';
+  lockInput.value = '';
+  lockScreen.classList.add('hidden');
+  setBehindLock(false);
+}
+async function submitLock(){
+  if(lockBusy) return;
+  const v = lockInput.value.trim();
+  if(!v) return;
+  lockBusy = true;
+  try{
+    if(lockMode === 'unlock' || lockMode === 'verify'){
+      const p = readPin();
+      if(!p){ setLockMode('setup1'); return; }
+      const h = await hashPin(v, p.salt, p.algo || 'sha256');
+      if(h === null){ lockFail('이 브라우저에서는 비밀번호를 확인할 수 없어요'); return; }
+      if(h !== p.hash){ lockFail('비밀번호가 올바르지 않아요'); return; }
+      if(lockMode === 'verify') setLockMode('setup1');
+      else unlockDone();
+    }else if(lockMode === 'setup1'){
+      if(!/^\d{4,12}$/.test(v)){ lockFail('숫자 4자리 이상으로 정해 주세요'); return; }
+      pendingPin = v;
+      setLockMode('setup2');
+    }else{
+      if(v !== pendingPin){
+        pendingPin = '';
+        setLockMode('setup1');
+        lockError.textContent = '두 번 입력한 번호가 달라요. 다시 정해 주세요';
+        return;
+      }
+      const salt = newSalt();
+      const algo = canSha() ? 'sha256' : 'fnv';
+      const hash = await hashPin(v, salt, algo);
+      try{
+        localStorage.setItem(PIN_KEY, JSON.stringify({ salt: salt, hash: hash, len: v.length, algo: algo }));
+      }catch(e){
+        lockFail('비밀번호를 저장하지 못했어요');
+        return;
+      }
+      const wasChanging = changingPin;
+      unlockDone();
+      if(wasChanging) alert('비밀번호를 바꿨어요');
+    }
+  }finally{
+    lockBusy = false;
   }
 }
 lockForm.addEventListener('submit', function(e){
   e.preventDefault();
-  tryUnlock();
+  submitLock();
 });
 lockInput.addEventListener('input', function(){
   lockError.textContent = '';
-  if(lockInput.value.length >= APP_PASSWORD.length){
-    tryUnlock();
+  if(lockMode === 'unlock' || lockMode === 'verify'){
+    const p = readPin();
+    if(p && p.len && lockInput.value.length >= p.len) submitLock();
   }
 });
+lockCancel.addEventListener('click', function(){
+  if(!changingPin || !unlocked) return;
+  changingPin = false;
+  pendingPin = '';
+  lockInput.value = '';
+  lockScreen.classList.add('hidden');
+  setBehindLock(false);
+});
 
-/* ---------- Data ---------- */
+if(!readPin()){
+  setLockMode('setup1');
+}else if(sessionStorage.getItem(LOCK_KEY) === '1'){
+  unlocked = true;
+  lockScreen.classList.add('hidden');
+}else{
+  setLockMode('unlock');
+}
+
+/* ---------- 기록 저장 ---------- */
 function parseEntries(raw){
   try{
     const v = JSON.parse(raw);
@@ -762,9 +958,9 @@ function loadEntries(){
   return v;
 }
 let unsavedChanges = false;
-function saveEntries(entries, silent){
+function saveEntries(list, silent){
   try{
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
   }catch(e){
     unsavedChanges = true;
     if(!silent) alert('기록을 저장하지 못했어요. 핸드폰 저장 공간을 확인해 주세요.\n지금 보이는 기록은 앱을 닫으면 사라질 수 있으니 "백업 내보내기"를 먼저 눌러 주세요.');
@@ -798,327 +994,434 @@ function stableId(en){
   for(let i = 0; i < s.length; i++){ h = (Math.imul(h, 31) + s.charCodeAt(i)) | 0; }
   return 8000000000000000 + (h >>> 0);
 }
+function findEntry(id){
+  return entries.find(en => String(en.id) === String(id));
+}
 
 let entries = loadEntries();
 let viewDate = new Date();
 let currentType = 'income';
+let editId = null;
 
-const dateInput = document.getElementById('date');
-const amountInput = document.getElementById('amount');
-const storeSelect = document.getElementById('storeSelect');
-const storeCustom = document.getElementById('storeCustom');
-const customerInput = document.getElementById('customer');
-const categorySelect = document.getElementById('categorySelect');
-const categoryCustom = document.getElementById('categoryCustom');
-const memoInput = document.getElementById('memo');
-const personFields = document.getElementById('personFields');
-const expenseFields = document.getElementById('expenseFields');
-const form = document.getElementById('entryForm');
-const formTitle = document.getElementById('formTitle');
-const submitBtn = document.getElementById('submitBtn');
-const entryList = document.getElementById('entryList');
-const monthLabel = document.getElementById('monthLabel');
-const monthNet = document.getElementById('monthNet');
-const monthIncome = document.getElementById('monthIncome');
-const monthExpense = document.getElementById('monthExpense');
-const allNet = document.getElementById('allNet');
-const totalDueEl = document.getElementById('totalDue');
-const dueCard = document.getElementById('dueCard');
-const listTitle = document.getElementById('listTitle');
-const tabIncome = document.getElementById('tabIncome');
-const tabExpense = document.getElementById('tabExpense');
-const tabDue = document.getElementById('tabDue');
+/* ---------- 가게 / 지출 항목 목록 (이 핸드폰에만 저장) ---------- */
+function loadList(key){
+  try{
+    const v = JSON.parse(localStorage.getItem(key));
+    return Array.isArray(v) ? uniqNames(v) : null;
+  }catch(e){ return null; }
+}
+function saveList(key, list){
+  try{ localStorage.setItem(key, JSON.stringify(list)); }catch(e){}
+}
+let stores = loadList(STORES_KEY);
+let categories = loadList(CATS_KEY);
+// 처음 실행할 때는 기존 기록에 적힌 이름으로 목록을 만든다
+if(stores === null){
+  stores = uniqNames(entries.filter(e => entryType(e) !== 'expense').map(e => e.store));
+  saveList(STORES_KEY, stores);
+}
+if(categories === null){
+  categories = uniqNames(entries.filter(e => entryType(e) === 'expense').map(e => e.category));
+  saveList(CATS_KEY, categories);
+}
 
-dateInput.value = new Date().toISOString().slice(0,10);
+const dateInput = $('date');
+const amountInput = $('amount');
+const storeSelect = $('storeSelect');
+const storeCustom = $('storeCustom');
+const customerInput = $('customer');
+const categorySelect = $('categorySelect');
+const categoryCustom = $('categoryCustom');
+const memoInput = $('memo');
+const personFields = $('personFields');
+const expenseFields = $('expenseFields');
+const form = $('entryForm');
+const formTitle = $('formTitle');
+const submitBtn = $('submitBtn');
+const cancelEditBtn = $('cancelEditBtn');
+const entryList = $('entryList');
+const monthLabel = $('monthLabel');
+const monthNet = $('monthNet');
+const monthIncome = $('monthIncome');
+const monthExpense = $('monthExpense');
+const allNet = $('allNet');
+const totalDueEl = $('totalDue');
+const dueCard = $('dueCard');
+const listTitle = $('listTitle');
+const tabIncome = $('tabIncome');
+const tabExpense = $('tabExpense');
+const tabDue = $('tabDue');
+const statsPanel = $('statsPanel');
+const managePanel = $('managePanel');
 
+dateInput.value = todayStr();
+
+function fillSelect(sel, custom, list, wanted){
+  sel.innerHTML = list.map(s => '<option value="' + escapeHtml(s) + '">' + escapeHtml(s) + '</option>').join('')
+    + '<option value="' + CUSTOM + '">직접입력...</option>';
+  if(wanted && list.includes(wanted)){
+    sel.value = wanted;
+    custom.value = '';
+  }else if(wanted){
+    sel.value = CUSTOM;
+    custom.value = wanted;
+  }else{
+    sel.value = list.length ? list[0] : CUSTOM;
+    custom.value = '';
+  }
+  custom.classList.toggle('hidden', sel.value !== CUSTOM);
+}
+function selectedName(sel, custom){
+  return (sel.value === CUSTOM ? custom.value : sel.value).trim();
+}
+function renderChips(){
+  const chip = (kind, name) => '<span class="chip">' + escapeHtml(name)
+    + '<button type="button" data-kind="' + kind + '" data-name="' + escapeHtml(name) + '" aria-label="' + escapeHtml(name) + ' 지우기">×</button></span>';
+  $('storeChips').innerHTML = stores.length ? stores.map(s => chip('store', s)).join('') : '<span class="none">아직 없어요. 아래에서 추가하거나 기록을 입력할 때 직접 적으면 돼요.</span>';
+  $('catChips').innerHTML = categories.length ? categories.map(s => chip('category', s)).join('') : '<span class="none">아직 없어요. 아래에서 추가하거나 기록을 입력할 때 직접 적으면 돼요.</span>';
+}
+function refreshLists(){
+  fillSelect(storeSelect, storeCustom, stores, selectedName(storeSelect, storeCustom));
+  fillSelect(categorySelect, categoryCustom, categories, selectedName(categorySelect, categoryCustom));
+  renderChips();
+}
+function addToList(kind, name, quiet){
+  const n = String(name == null ? '' : name).trim();
+  if(!n || n === CUSTOM) return false;
+  const list = kind === 'store' ? stores : categories;
+  if(list.includes(n)) return false;
+  list.push(n);
+  saveList(kind === 'store' ? STORES_KEY : CATS_KEY, list);
+  if(!quiet) refreshLists();
+  return true;
+}
 storeSelect.addEventListener('change', () => {
-  storeCustom.classList.toggle('hidden', storeSelect.value !== '__custom__');
-  if(storeSelect.value === '__custom__') storeCustom.focus();
+  storeCustom.classList.toggle('hidden', storeSelect.value !== CUSTOM);
+  if(storeSelect.value === CUSTOM) storeCustom.focus();
 });
 categorySelect.addEventListener('change', () => {
-  categoryCustom.classList.toggle('hidden', categorySelect.value !== '__custom__');
-  if(categorySelect.value === '__custom__') categoryCustom.focus();
+  categoryCustom.classList.toggle('hidden', categorySelect.value !== CUSTOM);
+  if(categorySelect.value === CUSTOM) categoryCustom.focus();
+});
+$('storeAddBtn').addEventListener('click', () => {
+  const inp = $('storeAdd');
+  if(!inp.value.trim()) return;
+  if(!addToList('store', inp.value)) alert('이미 목록에 있어요');
+  inp.value = '';
+});
+$('catAddBtn').addEventListener('click', () => {
+  const inp = $('catAdd');
+  if(!inp.value.trim()) return;
+  if(!addToList('category', inp.value)) alert('이미 목록에 있어요');
+  inp.value = '';
+});
+managePanel.addEventListener('click', function(e){
+  const btn = e.target.closest('button[data-kind]');
+  if(!btn) return;
+  const kind = btn.dataset.kind, name = btn.dataset.name;
+  if(!confirm('"' + name + '"을(를) 목록에서 지울까요?\n이미 입력한 기록은 그대로 남아요.')) return;
+  if(kind === 'store'){
+    stores = stores.filter(s => s !== name);
+    saveList(STORES_KEY, stores);
+  }else{
+    categories = categories.filter(s => s !== name);
+    saveList(CATS_KEY, categories);
+  }
+  refreshLists();
+});
+$('changePinBtn').addEventListener('click', () => {
+  if(!unlocked) return;
+  changingPin = true;
+  setLockMode(readPin() ? 'verify' : 'setup1');
 });
 
+/* ---------- 입력 폼 ---------- */
+function updateFormLabels(){
+  if(editId !== null){
+    formTitle.textContent = '✏️ 기록 수정';
+    submitBtn.textContent = '수정 저장';
+  }else if(currentType === 'income'){
+    formTitle.textContent = '＋ 새 수입 기록 추가';
+    submitBtn.textContent = '수입 추가하기';
+  }else if(currentType === 'expense'){
+    formTitle.textContent = '＋ 새 지출 기록 추가';
+    submitBtn.textContent = '지출 추가하기';
+  }else{
+    formTitle.textContent = '＋ 새 미수금 기록 추가';
+    submitBtn.textContent = '미수금 추가하기';
+  }
+  submitBtn.className = 'btn' + (currentType === 'expense' ? ' expense-btn' : (currentType === 'due' ? ' due-btn' : ''));
+  cancelEditBtn.classList.toggle('hidden', editId === null);
+}
+function clearInputs(){
+  amountInput.value = '';
+  customerInput.value = '';
+  memoInput.value = '';
+  fillSelect(storeSelect, storeCustom, stores, '');
+  fillSelect(categorySelect, categoryCustom, categories, '');
+}
+function cancelEdit(){
+  if(editId === null) return;
+  editId = null;
+  clearInputs();
+  dateInput.value = todayStr();
+  updateFormLabels();
+}
 function setTab(type){
+  if(editId !== null) cancelEdit();
   currentType = type;
   tabIncome.classList.toggle('active', type === 'income');
   tabExpense.classList.toggle('active', type === 'expense');
   tabDue.classList.toggle('active', type === 'due');
   personFields.classList.toggle('hidden', type === 'expense');
   expenseFields.classList.toggle('hidden', type !== 'expense');
-
-  if(type === 'income'){
-    formTitle.textContent = '＋ 새 수입 기록 추가';
-    submitBtn.textContent = '수입 추가하기';
-    submitBtn.className = 'btn';
-  }else if(type === 'expense'){
-    formTitle.textContent = '＋ 새 지출 기록 추가';
-    submitBtn.textContent = '지출 추가하기';
-    submitBtn.className = 'btn expense-btn';
-  }else{
-    formTitle.textContent = '＋ 새 미수금 기록 추가';
-    submitBtn.textContent = '미수금 추가하기';
-    submitBtn.className = 'btn due-btn';
-  }
+  updateFormLabels();
   render();
+}
+function startEdit(id){
+  const en = findEntry(id);
+  if(!en) return;
+  const t = entryType(en);
+  setTab(t);
+  editId = String(en.id);
+  dateInput.value = en.date;
+  amountInput.value = getAmount(en) || '';
+  if(t === 'expense'){
+    fillSelect(categorySelect, categoryCustom, categories, String(en.category || '').trim());
+    memoInput.value = en.memo || '';
+  }else{
+    fillSelect(storeSelect, storeCustom, stores, String(en.store || '').trim());
+    customerInput.value = en.customer || '';
+  }
+  updateFormLabels();
+  form.scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 tabIncome.addEventListener('click', () => setTab('income'));
 tabExpense.addEventListener('click', () => setTab('expense'));
 tabDue.addEventListener('click', () => setTab('due'));
+cancelEditBtn.addEventListener('click', cancelEdit);
 dueCard.addEventListener('click', () => {
   setTab('due');
-  document.getElementById('entryList').scrollIntoView({behavior:'smooth', block:'start'});
+  entryList.scrollIntoView({ behavior: 'smooth', block: 'start' });
 });
-
-function fmtWon(n){
-  return n.toLocaleString('ko-KR') + '원';
-}
-function monthKey(d){
-  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0');
-}
-function entryType(e){
-  if(e.type === 'expense') return 'expense';
-  if(e.type === 'due') return 'due';
-  return 'income';
-}
-function getAmount(e){
-  const v = e.amount !== undefined ? e.amount : e.received; // received: 예전 형식 호환
-  return Number(v) || 0;
-}
-
-function render(){
-  entries.sort((a,b) => b.date.localeCompare(a.date) || b.id - a.id);
-
-  const vk = monthKey(viewDate);
-  monthLabel.textContent = viewDate.getFullYear() + '년 ' + (viewDate.getMonth()+1) + '월';
-
-  const monthEntries = entries.filter(e => e.date.slice(0,7) === vk);
-  const mIncome = monthEntries.filter(e => entryType(e) === 'income').reduce((s,e) => s + getAmount(e), 0);
-  const mExpense = monthEntries.filter(e => entryType(e) === 'expense').reduce((s,e) => s + getAmount(e), 0);
-  const aIncome = entries.filter(e => entryType(e) === 'income').reduce((s,e) => s + getAmount(e), 0);
-  const aExpense = entries.filter(e => entryType(e) === 'expense').reduce((s,e) => s + getAmount(e), 0);
-  const totalDue = entries.filter(e => entryType(e) === 'due').reduce((s,e) => s + getAmount(e), 0);
-
-  monthNet.textContent = fmtWon(mIncome - mExpense);
-  monthIncome.textContent = fmtWon(mIncome);
-  monthExpense.textContent = fmtWon(mExpense);
-  allNet.textContent = fmtWon(aIncome - aExpense);
-  totalDueEl.textContent = fmtWon(totalDue);
-
-  const typeLabel = currentType === 'income' ? '수입' : (currentType === 'expense' ? '지출' : '미수금');
-
-  let listSource;
-  if(currentType === 'due'){
-    listSource = entries.filter(e => entryType(e) === 'due');
-    listTitle.textContent = '미수금 목록 (' + listSource.length + '건)';
-  }else{
-    listSource = monthEntries.filter(e => entryType(e) === currentType);
-    listTitle.textContent = (viewDate.getMonth()+1) + '월 ' + typeLabel + ' 기록 (' + listSource.length + '건)';
-  }
-
-  if(listSource.length === 0){
-    entryList.innerHTML = '<div class="empty"><span class="em">🌌</span>' + (currentType === 'due' ? '미수금이 없어요' : ('이 달에는 ' + typeLabel + ' 기록이 없어요')) + '</div>';
-    return;
-  }
-
-  entryList.innerHTML = listSource.map((e, i) => {
-    const amt = getAmount(e);
-    if(currentType === 'income'){
-      return `
-        <div class="entry" data-id="${e.id}" style="animation-delay:${Math.min(i*0.04,0.4)}s">
-          <div class="info">
-            <div class="date">${e.date}</div>
-            <div class="store">${escapeHtml(e.store || '가게 미입력')}</div>
-            <div class="customer">${escapeHtml(e.customer || '')}</div>
-          </div>
-          <div class="right">
-            <div class="amount">${fmtWon(amt)}</div>
-            <div class="actions">
-              <button class="del" data-action="del" data-id="${e.id}">삭제</button>
-            </div>
-          </div>
-        </div>
-      `;
-    }else if(currentType === 'expense'){
-      return `
-        <div class="entry expense" data-id="${e.id}" style="animation-delay:${Math.min(i*0.04,0.4)}s">
-          <div class="info">
-            <div class="date">${e.date}</div>
-            <div class="store">${escapeHtml(e.category || '항목 미입력')}</div>
-            <div class="memo">${escapeHtml(e.memo || '')}</div>
-          </div>
-          <div class="right">
-            <div class="amount">-${fmtWon(amt)}</div>
-            <div class="actions">
-              <button class="del" data-action="del" data-id="${e.id}">삭제</button>
-            </div>
-          </div>
-        </div>
-      `;
-    }else{
-      return `
-        <div class="entry due" data-id="${e.id}" style="animation-delay:${Math.min(i*0.04,0.4)}s">
-          <div class="info">
-            <div class="date">${e.date}</div>
-            <div class="store">${escapeHtml(e.store || '가게 미입력')}</div>
-            <div class="customer">${escapeHtml(e.customer || '')}</div>
-          </div>
-          <div class="right">
-            <div class="amount">${fmtWon(amt)}</div>
-            <div class="actions">
-              <button class="settle" data-action="settle" data-id="${e.id}">완납처리</button>
-              <button class="del" data-action="del" data-id="${e.id}">삭제</button>
-            </div>
-          </div>
-        </div>
-      `;
-    }
-  }).join('');
-}
-
-function escapeHtml(str){
-  return String(str).replace(/[&<>"']/g, m => ({
-    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
-  }[m]));
-}
 
 form.addEventListener('submit', function(e){
   e.preventDefault();
   syncFromStorage();
   const date = dateInput.value;
   const amount = Number(amountInput.value) || 0;
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){ alert('날짜를 확인해 주세요'); return; }
 
-  let entry;
+  let fields;
   if(currentType === 'expense'){
-    const category = categorySelect.value === '__custom__' ? categoryCustom.value.trim() : categorySelect.value;
-    entry = {
-      id: Date.now(),
-      type: 'expense',
-      date, amount,
-      category,
-      memo: memoInput.value.trim()
-    };
+    fields = { category: selectedName(categorySelect, categoryCustom), memo: memoInput.value.trim() };
+    addToList('category', fields.category, true);
   }else{
-    const store = storeSelect.value === '__custom__' ? storeCustom.value.trim() : storeSelect.value;
-    entry = {
-      id: Date.now(),
-      type: currentType, // 'income' or 'due'
-      date, amount,
-      store,
-      customer: customerInput.value.trim()
-    };
+    fields = { store: selectedName(storeSelect, storeCustom), customer: customerInput.value.trim() };
+    addToList('store', fields.store, true);
   }
 
-  entries.push(entry);
+  if(editId !== null){
+    const target = findEntry(editId);
+    if(!target){
+      alert('수정하려던 기록을 찾을 수 없어요');
+      cancelEdit();
+      render();
+      return;
+    }
+    target.date = date;
+    target.amount = amount;
+    delete target.received;
+    Object.assign(target, fields);
+    editId = null;
+    dateInput.value = todayStr();
+  }else{
+    entries.push(Object.assign({ id: Date.now(), type: currentType, date: date, amount: amount }, fields));
+  }
+
   saveEntries(entries);
-  amountInput.value = '';
-  customerInput.value = '';
-  memoInput.value = '';
-  storeCustom.value = '';
-  categoryCustom.value = '';
-  storeSelect.value = STORES[0];
-  categorySelect.value = '콜비';
-  storeCustom.classList.add('hidden');
-  categoryCustom.classList.add('hidden');
-  viewDate = new Date(entry.date);
+  clearInputs();
+  updateFormLabels();
+  renderChips();
+  viewDate = new Date(date);
   render();
+});
+
+/* ---------- 미수금 입금 처리 ---------- */
+// 미수금은 받기 전까지 수입에 넣지 않는다. 실제로 받은 금액만 받은 날짜의 수입으로 옮긴다.
+function settleDue(id){
+  const target = findEntry(id);
+  if(!target || entryType(target) !== 'due') return;
+  if(editId !== null) cancelEdit(); // 수정 중이던 내용이 입금 처리 결과를 덮어쓰지 않게 한다
+  const dueAmt = getAmount(target);
+  const ans = prompt('받은 금액을 입력하세요 (원)\n남은 미수금: ' + fmtWon(dueAmt) + '\n전부 받았으면 그대로 확인을 누르세요.', String(dueAmt));
+  if(ans === null) return;
+  const cleaned = String(ans).replace(/[\s,원]/g, '');
+  if(!/^\d+$/.test(cleaned)){ alert('받은 금액을 숫자로만 입력해 주세요'); return; }
+  const paid = Number(cleaned);
+  if(!Number.isSafeInteger(paid) || paid <= 0){ alert('받은 금액을 다시 확인해 주세요'); return; }
+  if(paid > dueAmt){ alert('남은 미수금(' + fmtWon(dueAmt) + ')보다 큰 금액이에요'); return; }
+  if(paid === dueAmt){
+    target.dueDate = target.date;
+    target.type = 'income';
+    target.amount = dueAmt;
+    delete target.received;
+    target.date = todayStr();
+  }else{
+    target.amount = dueAmt - paid;
+    delete target.received;
+    entries.push({
+      id: Date.now(), type: 'income', date: todayStr(), amount: paid,
+      store: target.store || '', customer: target.customer || '', dueDate: target.date
+    });
+  }
+  saveEntries(entries);
+  render();
+  alert(paid === dueAmt
+    ? fmtWon(paid) + ' 입금 처리했어요. 미수 목록에서 지우고 오늘 수입으로 옮겼어요.'
+    : fmtWon(paid) + '을 오늘 수입으로 옮겼어요. 남은 미수금은 ' + fmtWon(dueAmt - paid) + '이에요.');
+}
+
+/* ---------- 화면 ---------- */
+function sumOf(list, type){
+  return list.reduce((s, e) => s + (entryType(e) === type ? getAmount(e) : 0), 0);
+}
+function entryHtml(e, i){
+  const t = entryType(e);
+  const id = escapeHtml(e.id);
+  const title = t === 'expense' ? (e.category || '항목 미입력') : (e.store || '가게 미입력');
+  const sub = t === 'expense'
+    ? '<div class="memo">' + escapeHtml(e.memo || '') + '</div>'
+    : '<div class="customer">' + escapeHtml(e.customer || '') + '</div>';
+  return '<div class="entry' + (t === 'income' ? '' : ' ' + t) + '" data-id="' + id + '" style="animation-delay:' + Math.min(i * 0.04, 0.4) + 's">'
+    + '<div class="info"><div class="date">' + escapeHtml(e.date) + '</div>'
+    + '<div class="store">' + escapeHtml(title) + '</div>' + sub + '</div>'
+    + '<div class="right"><div class="amount">' + (t === 'expense' ? '-' : '') + fmtWon(getAmount(e)) + '</div>'
+    + '<div class="actions">'
+    + (t === 'due' ? '<button class="settle" data-action="settle" data-id="' + id + '">입금처리</button>' : '')
+    + '<button class="edit" data-action="edit" data-id="' + id + '">수정</button>'
+    + '<button class="del" data-action="del" data-id="' + id + '">삭제</button>'
+    + '</div></div></div>';
+}
+function render(){
+  entries.sort((a, b) => String(b.date).localeCompare(String(a.date)) || (Number(b.id) || 0) - (Number(a.id) || 0));
+
+  const vk = monthKey(viewDate);
+  monthLabel.textContent = viewDate.getFullYear() + '년 ' + (viewDate.getMonth() + 1) + '월';
+
+  const monthEntries = entries.filter(e => e.date.slice(0, 7) === vk);
+  const mIncome = sumOf(monthEntries, 'income');
+  const mExpense = sumOf(monthEntries, 'expense');
+
+  monthNet.textContent = fmtWon(mIncome - mExpense);
+  monthIncome.textContent = fmtWon(mIncome);
+  monthExpense.textContent = fmtWon(mExpense);
+  allNet.textContent = fmtWon(sumOf(entries, 'income') - sumOf(entries, 'expense'));
+  totalDueEl.textContent = fmtWon(sumOf(entries, 'due'));
+
+  const typeLabel = currentType === 'income' ? '수입' : (currentType === 'expense' ? '지출' : '미수금');
+  let listSource;
+  if(currentType === 'due'){
+    listSource = entries.filter(e => entryType(e) === 'due');
+    listTitle.textContent = '미수금 목록 (' + listSource.length + '건)';
+  }else{
+    listSource = monthEntries.filter(e => entryType(e) === currentType);
+    listTitle.textContent = (viewDate.getMonth() + 1) + '월 ' + typeLabel + ' 기록 (' + listSource.length + '건)';
+  }
+  entryList.innerHTML = listSource.length
+    ? listSource.map(entryHtml).join('')
+    : '<div class="empty"><span class="em">🌌</span>' + (currentType === 'due' ? '미수금이 없어요' : ('이 달에는 ' + typeLabel + ' 기록이 없어요')) + '</div>';
+
+  renderStats();
+}
+
+/* ---------- 통계 (미수금은 수입에 넣지 않는다) ---------- */
+function groupSum(list, keyFn){
+  const m = new Map();
+  list.forEach(e => {
+    const raw = keyFn(e);
+    const k = String(raw == null ? '' : raw).trim() || '(미입력)';
+    const o = m.get(k) || { sum: 0, n: 0 };
+    o.sum += getAmount(e);
+    o.n += 1;
+    m.set(k, o);
+  });
+  return Array.from(m.entries()).sort((a, b) => b[1].sum - a[1].sum);
+}
+function statRows(rows, cls){
+  if(!rows.length) return '<div class="stat-empty">기록이 없어요</div>';
+  const max = Math.max(1, rows[0][1].sum);
+  return rows.map(r => '<div class="stat-row"><div class="stat-top"><span>' + escapeHtml(r[0]) + '<small>' + r[1].n + '건</small></span><b>' + fmtWon(r[1].sum) + '</b></div>'
+    + '<div class="stat-bar' + (cls ? ' ' + cls : '') + '"><i style="width:' + Math.max(2, r[1].sum / max * 100) + '%"></i></div></div>').join('');
+}
+function renderStats(){
+  if(statsPanel.classList.contains('hidden')) return;
+  const vk = monthKey(viewDate);
+  const m = viewDate.getMonth() + 1;
+  const monthIncomes = entries.filter(e => e.date.slice(0, 7) === vk && entryType(e) === 'income');
+  const dues = entries.filter(e => entryType(e) === 'due');
+
+  const months = [];
+  for(let k = 5; k >= 0; k--){
+    const d = new Date(viewDate.getFullYear(), viewDate.getMonth() - k, 1);
+    const key = monthKey(d);
+    const list = entries.filter(e => e.date.slice(0, 7) === key);
+    months.push({ label: (d.getMonth() + 1) + '월', inc: sumOf(list, 'income'), exp: sumOf(list, 'expense') });
+  }
+  const maxM = Math.max(1, ...months.map(x => Math.max(x.inc, x.exp)));
+
+  statsPanel.innerHTML =
+    '<h3>' + m + '월 가게별 수입</h3>' + statRows(groupSum(monthIncomes, e => e.store))
+    + '<h3>' + m + '월 손님별 수입 (상위 10명)</h3>' + statRows(groupSum(monthIncomes, e => e.customer).slice(0, 10))
+    + '<h3>가게별 미수금 (받을 돈)</h3>' + statRows(groupSum(dues, e => e.store), 'due')
+    + '<h3>최근 6개월</h3>'
+    + months.map(x => '<div class="stat-row"><div class="stat-top"><span>' + x.label + '</span><b>순수익 ' + fmtWon(x.inc - x.exp) + '</b></div>'
+        + '<div class="stat-bar"><i style="width:' + (x.inc / maxM * 100) + '%"></i></div>'
+        + '<div class="stat-bar exp" style="margin-top:3px;"><i style="width:' + (x.exp / maxM * 100) + '%"></i></div>'
+        + '<div class="stat-sub">수입 ' + fmtWon(x.inc) + ' · 지출 ' + fmtWon(x.exp) + '</div></div>').join('')
+    + '<p class="note">미수금은 받기 전까지 수입과 순수익에 넣지 않아요. 입금처리한 금액만 받은 날짜의 수입으로 들어가요.</p>';
+}
+$('statsBtn').addEventListener('click', () => {
+  statsPanel.classList.toggle('hidden');
+  renderStats();
+});
+$('manageBtn').addEventListener('click', () => {
+  managePanel.classList.toggle('hidden');
 });
 
 entryList.addEventListener('click', function(e){
-  if(!e.target.closest('button[data-action]')) return;
+  const btn = e.target.closest('button[data-action]');
+  if(!btn) return;
+  const id = btn.dataset.id;
+  const action = btn.dataset.action;
   syncFromStorage();
-  const delBtn = e.target.closest('button[data-action="del"]');
-  if(delBtn){
-    const id = Number(delBtn.dataset.id);
+  if(action === 'del'){
+    if(!findEntry(id)) return;
     if(confirm('이 기록을 삭제할까요?')){
-      entries = entries.filter(en => en.id !== id);
+      if(editId === String(id)) cancelEdit();
+      entries = entries.filter(en => String(en.id) !== String(id));
       saveEntries(entries);
       render();
     }
-    return;
-  }
-  const settleBtn = e.target.closest('button[data-action="settle"]');
-  if(settleBtn){
-    const id = Number(settleBtn.dataset.id);
-    const target = entries.find(en => en.id === id);
-    if(target && confirm('입금 받으셨나요? 수입으로 옮기고 미수 목록에서 지울게요.')){
-      target.type = 'income';
-      target.date = new Date().toISOString().slice(0,10);
-      saveEntries(entries);
-      render();
-    }
+  }else if(action === 'edit'){
+    startEdit(id);
+  }else if(action === 'settle'){
+    settleDue(id);
   }
 });
 
-document.getElementById('prevMonth').addEventListener('click', () => {
-  viewDate = new Date(viewDate.getFullYear(), viewDate.getMonth()-1, 1);
+$('prevMonth').addEventListener('click', () => {
+  viewDate = new Date(viewDate.getFullYear(), viewDate.getMonth() - 1, 1);
   render();
 });
-document.getElementById('nextMonth').addEventListener('click', () => {
-  viewDate = new Date(viewDate.getFullYear(), viewDate.getMonth()+1, 1);
+$('nextMonth').addEventListener('click', () => {
+  viewDate = new Date(viewDate.getFullYear(), viewDate.getMonth() + 1, 1);
   render();
 });
 
-document.getElementById('exportBtn').addEventListener('click', () => {
-  if(!entries.length){ alert('백업할 기록이 없어요'); return; }
-  const blob = new Blob([JSON.stringify(entries, null, 2)], {type:'application/json'});
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = 'projectx_백업_' + new Date().toISOString().slice(0,10) + '.json';
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 2000);
-  markBackedUp();
-});
-
-document.getElementById('importBtn').addEventListener('click', () => {
-  document.getElementById('importFile').click();
-});
-document.getElementById('importFile').addEventListener('change', function(e){
-  const file = e.target.files[0];
-  if(!file) return;
-  const reader = new FileReader();
-  reader.onload = function(evt){
-    try{
-      const imported = JSON.parse(evt.target.result);
-      if(Array.isArray(imported)){
-        syncFromStorage();
-        const existingIds = new Set(entries.map(en => en.id));
-        let added = 0;
-        imported.forEach(en => {
-          if(!en || typeof en !== 'object' || typeof en.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(en.date)) return;
-          if(en.amount !== undefined) en.amount = Number(en.amount) || 0;
-          if(en.received !== undefined) en.received = Number(en.received) || 0;
-          const nid = Number(en.id);
-          en.id = (en.id !== undefined && en.id !== null && en.id !== '' && isFinite(nid)) ? nid : stableId(en);
-          if(!existingIds.has(en.id)){
-            entries.push(en);
-            existingIds.add(en.id);
-            added++;
-          }
-        });
-        saveEntries(entries);
-        if(entries.length === added) markBackedUp();
-        render();
-        alert('불러오기 완료: ' + imported.length + '건 중 ' + added + '건 추가');
-      }else{
-        alert('올바른 백업 파일이 아니에요');
-      }
-    }catch(err){
-      alert('파일을 읽을 수 없어요');
-    }
-  };
-  reader.readAsText(file);
-  e.target.value = '';
-});
-
-/* ---------- 백업 알림 / 보내기 (2026-12 추가) ---------- */
-const BACKUP_META_KEY = 'px-backup-meta';
-const backupNotice = document.getElementById('backupNotice');
-const backupInfo = document.getElementById('backupInfo');
+/* ---------- 백업 ---------- */
+const backupNotice = $('backupNotice');
+const backupInfo = $('backupInfo');
 let backupMeta = { at: 0, changes: 0 };
 (function(){
   let seen = false;
@@ -1154,34 +1457,103 @@ function renderBackup(){
   backupNotice.classList.toggle('hidden', !msg);
   backupNotice.textContent = msg ? '⚠️ ' + msg + ' · 눌러서 백업 보내기' : '';
   const d = backupMeta.at ? new Date(backupMeta.at) : null;
-  backupInfo.textContent = (d ? '마지막 백업: ' + (d.getMonth()+1) + '월 ' + d.getDate() + '일' : '백업 기록 없음')
-    + ' · 기록은 이 핸드폰 브라우저 안에만 저장돼요. 사용 기록을 지우거나 앱을 삭제하면 함께 사라지니, 백업을 카톡 나에게 보내기나 드라이브에 보내 두세요.';
+  backupInfo.textContent = d ? '마지막 백업: ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일' : '백업 기록 없음';
 }
-document.getElementById('shareBtn').addEventListener('click', () => {
+function backupName(ext){
+  return 'projectx_백업_' + todayStr() + ext;
+}
+$('exportBtn').addEventListener('click', () => {
+  if(!entries.length){ alert('백업할 기록이 없어요'); return; }
+  const blob = new Blob([JSON.stringify(entries, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = backupName('.json');
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+  markBackedUp();
+});
+$('shareBtn').addEventListener('click', () => {
   if(!entries.length){ alert('백업할 기록이 없어요'); return; }
   try{
-    const name = 'projectx_백업_' + new Date().toISOString().slice(0,10) + '.txt';
-    const file = new File([JSON.stringify(entries, null, 2)], name, {type:'text/plain'});
-    if(navigator.canShare && navigator.canShare({files:[file]})){
-      navigator.share({files:[file], title:'백업'}).then(markBackedUp).catch(() => {});
+    const file = new File([JSON.stringify(entries, null, 2)], backupName('.txt'), { type: 'text/plain' });
+    if(navigator.canShare && navigator.canShare({ files: [file] })){
+      navigator.share({ files: [file], title: '백업' }).then(markBackedUp).catch(() => {});
       return;
     }
   }catch(e){}
-  document.getElementById('exportBtn').click();
+  $('exportBtn').click();
 });
-backupNotice.addEventListener('click', () => document.getElementById('shareBtn').click());
+backupNotice.addEventListener('click', () => $('shareBtn').click());
+
+$('importBtn').addEventListener('click', () => {
+  $('importFile').click();
+});
+$('importFile').addEventListener('change', function(e){
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = function(evt){
+    try{
+      const imported = JSON.parse(String(evt.target.result).replace(/^\uFEFF/, ''));
+      if(Array.isArray(imported)){
+        syncFromStorage();
+        const existingIds = new Set(entries.map(en => String(en.id)));
+        let added = 0;
+        imported.forEach(en => {
+          if(!en || typeof en !== 'object' || typeof en.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(en.date)) return;
+          if(en.amount !== undefined) en.amount = Number(en.amount) || 0;
+          if(en.received !== undefined) en.received = Number(en.received) || 0;
+          ['store', 'customer', 'category', 'memo'].forEach(k => {
+            if(en[k] !== undefined && en[k] !== null) en[k] = String(en[k]);
+          });
+          const nid = Number(en.id);
+          en.id = (en.id !== undefined && en.id !== null && en.id !== '' && isFinite(nid)) ? nid : stableId(en);
+          if(existingIds.has(String(en.id))) return;
+          entries.push(en);
+          existingIds.add(String(en.id));
+          added++;
+          // 불러온 기록에 적힌 이름을 목록에 채워 넣는다
+          if(entryType(en) === 'expense') addToList('category', en.category, true);
+          else addToList('store', en.store, true);
+        });
+        saveEntries(entries);
+        if(entries.length === added) markBackedUp();
+        refreshLists();
+        render();
+        alert('불러오기 완료: ' + imported.length + '건 중 ' + added + '건 추가');
+      }else{
+        alert('올바른 백업 파일이 아니에요');
+      }
+    }catch(err){
+      alert('파일을 읽을 수 없어요');
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+});
+
+/* ---------- 시작 ---------- */
 if(navigator.storage && navigator.storage.persist){
   navigator.storage.persisted().then(p => p || navigator.storage.persist()).catch(() => {});
 }
-renderBackup();
-
 window.addEventListener('storage', e => {
   if(e.key === STORAGE_KEY || e.key === null) syncFromStorage();
+  if(e.key === STORES_KEY || e.key === CATS_KEY){
+    stores = loadList(STORES_KEY) || stores;
+    categories = loadList(CATS_KEY) || categories;
+    if(editId === null) refreshLists(); else renderChips();
+  }
 });
 document.addEventListener('visibilitychange', () => {
   if(document.visibilityState === 'visible') syncFromStorage();
 });
 
+refreshLists();
+updateFormLabels();
+renderBackup();
 render();
 </script>
 
